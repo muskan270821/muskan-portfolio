@@ -32,7 +32,7 @@ export function startMotion(): void {
       pitch();
       ribbons('.ribbon--tools');
       guide();
-      const removeChat = skills();
+      const removeWheel = skills();
       const removeRail = rail(Boolean(conditions.mouse));
       const removeTrail = process(wide);
       journey();
@@ -47,7 +47,7 @@ export function startMotion(): void {
         removeDot?.();
         removePointer?.();
         removeTrail();
-        removeChat();
+        removeWheel();
         removeRail();
         document.documentElement.classList.remove('motion');
       };
@@ -170,13 +170,13 @@ function ribbons(selector: string): void {
 }
 
 /**
- * One portrait for two sections. She starts beside the About text and glides down to sit beside the
- * chat. She lives in the services, which hold still while scrolling, and is shifted up to About
- * until then. On the way the arch behind her turns into a browser window, where a drawing changes
- * with every service. The title waits, so it never crosses her face.
+ * One portrait for two sections. She starts beside the About text and glides down into the middle of
+ * the wheel of services: the arch behind her rounds off and the services pop out from behind her.
+ * She lives in the wheel, which holds still while scrolling, and is shifted up to About until then.
  */
 function guide(): void {
   const her = one('.guide');
+  const wheel = one('.wheel');
   const place = one('.photo__clip', one('.photo'));
   const services = one('#services');
 
@@ -190,8 +190,8 @@ function guide(): void {
     const from = place.getBoundingClientRect();
     const to = services.getBoundingClientRect();
     return {
-      x: from.left - to.left - her.offsetLeft,
-      y: from.top - to.top - her.offsetTop,
+      x: from.left - to.left - wheel.offsetLeft - her.offsetLeft,
+      y: from.top - to.top - wheel.offsetTop - her.offsetTop,
       scale: from.width / her.offsetWidth,
     };
   };
@@ -209,9 +209,10 @@ function guide(): void {
     })
     .fromTo(her, { y: () => shift().y }, { y: 0, ease: 'sine.inOut' }, 0)
     .fromTo(her, { x: () => shift().x, scale: () => shift().scale }, { x: 0, scale: 1, ease: 'sine.inOut' }, 0)
-    .fromTo('.window', { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 0.5, ease: 'sine.inOut' }, 0.35)
-    .fromTo('.guide__her', { scale: 1.143, transformOrigin: '50% 100%' }, { scale: 1, ease: 'sine.inOut' }, 0)
-    .fromTo('#services-title', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8)
+    .fromTo(her, { '--round': 0 }, { '--round': 1, duration: 0.6, ease: 'sine.inOut' }, 0.3)
+    // On phones the title is in her way, so it waits until she has landed.
+    .fromTo('#services-title', { opacity: () => (wide() ? 1 : 0) }, { opacity: 1, duration: 0.12 }, 0.88)
+    .fromTo(wheel, { '--open': 0 }, { '--open': 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.65)
     .to('.photo__badge, .photo__note', { autoAlpha: 0, duration: 0.15 }, 0);
 }
 
@@ -251,58 +252,40 @@ function drawings(): void {
   });
 }
 
-/** Scrolling plays a chat: a client asks, three dots type, and the service comes back as the reply. */
+/** Scrolling turns the wheel. The service that reaches the front grows and shows its details. */
 function skills(): () => void {
   const view = one('.skills__view');
-  const track = one('.skills__track');
+  const wheel = one('.wheel');
   const panels = all('.skill');
-  const chat = document.createElement('div');
-  chat.className = 'chat';
-  track.before(chat);
-  chat.append(track);
-  const icons = view.querySelectorAll('.window__page svg');
-  const dots = panels.map((panel) => {
-    const typing = document.createElement('div');
-    typing.className = 'typing';
-    typing.setAttribute('aria-hidden', 'true');
-    typing.innerHTML = '<i></i><i></i><i></i>';
-    panel.append(typing);
-    return typing;
-  });
+  const items = all('.wheel__item');
+  const last = panels.length - 1;
 
   let shown = -1;
-  /** Every service takes two steps: the question, then the answer. */
-  const show = (step: number) => {
-    const active = step >> 1;
-    const answered = step % 2 === 1;
-    panels.forEach((panel, i) => {
-      panel.classList.toggle('skill--past', i < active);
-      panel.classList.toggle('skill--asked', i <= active);
-      panel.classList.toggle('skill--answered', i < active || (i === active && answered));
+  const at = { service: 0 };
+  const turn = () => {
+    // Each service rests at the front for a while, then the wheel moves on to the next one.
+    const step = Math.min(last, Math.floor(at.service));
+    const t = Math.max(0, Math.min(1, (at.service - step - 0.55) / 0.45));
+    const now = step === last ? last : step + t * t * (3 - 2 * t);
+    wheel.style.setProperty('--turn', now.toFixed(4));
+    items.forEach((item, i) => {
+      const away = Math.abs(i - now) % items.length;
+      const near = Math.max(0, 1 - Math.min(away, items.length - away));
+      item.style.setProperty('--near', near.toFixed(3));
     });
-    const panel = panels[active];
-    const ask = one('.skill__ask', panel);
-    const askEnd = ask.offsetTop + ask.offsetHeight;
-    dots[active].style.top = `${askEnd + 12}px`;
-    const end = panel.offsetTop + (answered ? panel.offsetHeight : askEnd + 12 + dots[active].offsetHeight);
-    const room = chat.clientHeight - Math.max(20, Math.min(56, innerHeight * 0.05));
-    // Short exchanges sit a little higher than the bottom edge on tall screens.
-    track.style.transform = `translateY(${Math.round(room - end)}px)`;
-    view.dataset.tint = String(active % 4);
-    icons.forEach((icon, i) => icon.classList.toggle('on', i === active));
-    if (step !== shown && shown >= 0) {
-      gsap.fromTo('.guide__her', { rotation: answered ? 1.6 : -1.2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1, 0.45)', transformOrigin: '50% 100%' });
-    }
-    shown = step;
+    const front = Math.round(now);
+    if (front === shown) return;
+    shown = front;
+    items.forEach((item, i) => item.classList.toggle('on', i === front));
+    panels.forEach((panel, i) => {
+      panel.classList.toggle('skill--on', i === front);
+      panel.classList.toggle('skill--past', i < front);
+    });
+    view.dataset.tint = String(front % 4);
   };
-  const stepAt = (progress: number) => {
-    const at = Math.min(panels.length - 0.001, progress * panels.length);
-    return Math.floor(at) * 2 + (at % 1 > 0.3 ? 1 : 0);
-  };
-  show(0);
-  gsap.fromTo('.skills__bar', { scaleX: 0 }, {
-    scaleX: 1,
-    ease: 'none',
+  turn();
+  const scroll = gsap.timeline({
+    defaults: { ease: 'none', duration: 1 },
     scrollTrigger: {
       trigger: view,
       pin: true,
@@ -310,19 +293,31 @@ function skills(): () => void {
       start: 'top top',
       end: () => `+=${innerHeight * 6}`,
       invalidateOnRefresh: true,
-      onUpdate: ({ progress }) => {
-        const step = stepAt(progress);
-        if (step !== shown) show(step);
-      },
-      onRefresh: ({ progress }) => show(stepAt(progress)),
     },
   });
+  scroll.fromTo(at, { service: 0 }, { service: last + 0.6, onUpdate: turn }, 0).fromTo('.skills__bar', { scaleX: 0 }, { scaleX: 1 }, 0);
+
+  // Pointing devices can also pick a service straight from the wheel.
+  const stop = new AbortController();
+  items.forEach((item, i) => {
+    item.addEventListener(
+      'click',
+      () => {
+        const { start, end } = scroll.scrollTrigger!;
+        scrollTo({ top: start + ((end - start) * (i + 0.25)) / (last + 0.6), behavior: 'smooth' });
+      },
+      { signal: stop.signal },
+    );
+  });
   return () => {
-    chat.replaceWith(track);
-    dots.forEach((typing) => typing.remove());
-    track.removeAttribute('style');
+    stop.abort();
+    wheel.removeAttribute('style');
+    items.forEach((item, i) => {
+      item.style.removeProperty('--near');
+      item.classList.toggle('on', i === 0);
+    });
+    panels.forEach((panel) => panel.classList.remove('skill--on', 'skill--past'));
     delete view.dataset.tint;
-    panels.forEach((panel) => panel.classList.remove('skill--past', 'skill--asked', 'skill--answered'));
   };
 }
 
