@@ -473,3 +473,83 @@
     display: block;
   }
 }
+
+/* Upright phones: the photo fills the width and her shoulders run down behind a sheet with the text */
+@media (max-width: 480px) and (orientation: portrait) {
+  .hero__frame {
+    --base: 190px; /* height of the sheet */
+    --name: min(29.2vw, 15svh);
+    --room: calc(max(100svh, 560px) - var(--base) + 36px - 92px - var(--name) * 1.02); /* left for the photo */
+    --d: clamp(108vw, calc(var(--room) / 0.868), 142vw);
+    --tall: min(calc(var(--d) * 0.868), var(--room));
+    --zoom: 1;
+    --sink: calc(var(--d) * 1.018 - var(--tall));
+  }
+
+  .hero__name {
+    inset: auto 0 calc(var(--base) - 36px + var(--tall) - var(--name) * 0.1);
+    font-size: var(--name);
+  }
+
+  .hero__her {
+    bottom: calc(var(--base) - 36px);
+    height: var(--tall);
+    border-radius: 0;
+  }
+
+  .hero__halo {
+    bottom: calc(var(--base) - 36px - 18vw);
+    left: 3vw;
+    width: 94vw;
+  }
+
+  .hero__right {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--base);
+    padding: 6px var(--gutter) 10px;
+    border-radius: 34px 34px 0 0;
+    background: var(--paper);
+    box-shadow: 0 -24px 50px -20px rgb(168 29 89 / 0.3);
+  }
+
+  /* Only as tall as its words, so they follow the hero closely */
+  .pitch {
+    min-height: 0;
+    padding-block: 7svh 12svh;
+  }
+
+  .pitch p {
+    font-size: min(15.4vw, 9svh);
+    line-height: 1;
+  }
+}
+
+@media (max-width: 480px) and (orientation: portrait) and (min-height: 780px) {
+  .hero__frame {
+    --base: 268px;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 480px) and (orientation: portrait) and (min-height: 960px) {
+  .hero__frame {
+    --base: 324px;
+  }
+
+  .hero__role {
+    font-size: 9.6vw;
+  }
+
+  .hero__bio {
+    margin-top: 14px;
+    font-size: 1.2rem;
+  }
+
+  .actions {
+    margin-top: 22px;
+  }
+}

@@ -21,6 +21,7 @@ export function startMotion(): void {
     {
       motion: '(prefers-reduced-motion: no-preference)',
       wide: '(min-width: 768px)',
+      phone: PHONE, // read through sheet(); listed so everything is rebuilt when it changes
       mouse: '(hover: hover) and (pointer: fine)',
     },
     ({ conditions }) => {
@@ -38,7 +39,7 @@ export function startMotion(): void {
       const removeRail = rail(Boolean(conditions.mouse));
       const removeTrail = process(wide);
       journey();
-      numbers();
+      const removeNumbers = numbers();
       drawings();
       finale();
       headlines();
@@ -53,6 +54,7 @@ export function startMotion(): void {
         removeGuide();
         removeBadge();
         removeRail();
+        removeNumbers();
         document.documentElement.classList.remove('motion');
       };
     },
@@ -60,6 +62,10 @@ export function startMotion(): void {
 
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
+
+/** On upright phones the hero text sits on a sheet that hides the lower edge of the photo. */
+const PHONE = '(max-width: 480px) and (orientation: portrait)';
+const sheet = () => matchMedia(PHONE).matches;
 
 /** Scrolling pulls the letters apart while the circle behind her grows to fill the screen. */
 function hero(wide: boolean): void {
@@ -71,13 +77,13 @@ function hero(wide: boolean): void {
         pin: true,
         scrub: 0.6,
         start: 'top top',
-        end: () => `+=${innerHeight * (wide ? 1.3 : 1)}`,
+        end: () => `+=${innerHeight * (wide ? 1.3 : 0.85)}`,
         invalidateOnRefresh: true,
       },
     })
     .to('.letters i', { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
     .to('.hero__name em', { autoAlpha: 0, duration: 0.4 }, 0)
-    .to('.hero__right', { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
+    .to('.hero__right', sheet() ? {} : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
     .to('.hero__her, .hero__halo', { scale: 1.16, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
@@ -145,7 +151,7 @@ function pitch(): void {
   const text = one('.pitch p');
   const { words } = SplitText.create(text, { type: 'words', aria: 'none' });
   gsap
-    .timeline({ scrollTrigger: { trigger: '.pitch', start: 'top 55%', end: () => `+=${innerHeight * 1.25}`, scrub: 0.5, invalidateOnRefresh: true } })
+    .timeline({ scrollTrigger: { trigger: '.pitch', start: () => (sheet() ? 'top 90%' : 'top 55%'), end: () => `+=${innerHeight * (sheet() ? 0.62 : 1.25)}`, scrub: 0.5, invalidateOnRefresh: true } })
     .from(words, {
       yPercent: (i) => 160 + (i % 3) * 90,
       rotation: (i) => (i % 2 ? 14 : -11),
@@ -154,7 +160,7 @@ function pitch(): void {
       duration: 0.6,
       ease: 'power3.out',
     });
-  ScrollTrigger.create({ trigger: '.pitch', pin: true, start: 'top top', end: () => `+=${innerHeight * 0.85}`, invalidateOnRefresh: true });
+  if (!sheet()) ScrollTrigger.create({ trigger: '.pitch', pin: true, start: 'top top', end: () => `+=${innerHeight * 0.85}`, invalidateOnRefresh: true });
 }
 
 /** Two rows of giant words sliding in opposite directions. */
@@ -224,9 +230,8 @@ function guide(): () => void {
     })
     .fromTo(trip, { done: 0 }, { done: 1 }, 0)
     .fromTo(her, { '--round': 0 }, { '--round': 1, duration: 0.6, ease: 'sine.inOut' }, 0.3)
-    // On phones the title is in her way, so it waits until she has landed.
-    .fromTo('#services-title', { opacity: () => (wide() ? 1 : 0) }, { opacity: 1, duration: 0.12 }, 0.88)
-    .fromTo(wheel, { '--open': 0 }, { '--open': 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.65);
+    // On phones the text above is long, so the wheel is already open when it comes into view.
+    .fromTo(wheel, { '--open': 0 }, { '--open': 1, duration: 0.35, ease: 'back.out(1.6)' }, wide() ? 0.65 : 0);
   gsap.ticker.add(place);
   return () => {
     gsap.ticker.remove(place);
@@ -418,7 +423,8 @@ function journey(): void {
 }
 
 /** Giant figures slide in from alternate sides while they count up. */
-function numbers(): void {
+function numbers(): () => void {
+  const written = all('.numbers dd').map((el) => ({ el, text: el.textContent }));
   all('.numbers dl > div').forEach((row, i) => {
     const el = one('dd', row);
     const target = Number.parseInt(el.textContent ?? '0', 10);
@@ -435,9 +441,11 @@ function numbers(): void {
       onUpdate: () => {
         el.textContent = `${Math.round(count.value)}+`;
       },
-      scrollTrigger: { trigger: row, start: 'top 85%' },
+      scrollTrigger: { trigger: row, start: 'top 95%' },
     });
   });
+  // Put the real figures back, so a restart after turning the screen doesn't count up to a half-way value.
+  return () => written.forEach(({ el, text }) => (el.textContent = text));
 }
 
 /** Section headlines rise out of a mask, letter by letter. */
