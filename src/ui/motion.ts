@@ -34,7 +34,7 @@ export function startMotion(): void {
       const removeChat = skills();
       drawings();
       finale();
-      const removeFocus = projects();
+      projects(Boolean(conditions.mouse));
       const removeTrail = process(wide);
       journey();
       numbers();
@@ -45,7 +45,6 @@ export function startMotion(): void {
       return () => {
         removeDot?.();
         removePointer?.();
-        removeFocus();
         removeTrail();
         removeChat();
         document.documentElement.classList.remove('motion');
@@ -196,11 +195,16 @@ function photo(): void {
   });
 }
 
-/** She rises through a turning ring of words, and the question mark swings past. */
+/** She leans in from the corner of the footer, and the question mark swings past. */
 function finale(): void {
-  const scrub = { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 };
-  gsap.from('.contact__her', { yPercent: 55, ease: 'power1.out', scrollTrigger: scrub });
-  gsap.from('.finale__ring', { scale: 0.4, rotation: -160, ease: 'power1.out', scrollTrigger: scrub });
+  gsap.from('.contact__her', {
+    xPercent: 45,
+    yPercent: 60,
+    rotation: 14,
+    duration: 1.3,
+    ease: 'back.out(1.3)',
+    scrollTrigger: { trigger: '.contact', start: 'top 78%' },
+  });
   gsap.fromTo(
     '.faq__mark',
     { rotation: -28, yPercent: 20 },
@@ -308,63 +312,28 @@ function skills(): () => void {
   };
 }
 
-/** Every website fills the screen; the next one slides up over it while the page inside scrolls. */
-function projects(): () => void {
-  const list = one('.projects');
-  const items = all('.project', list).map((item) => ({ item, shot: one('picture', item) }));
-  const last = items.length - 1;
-  const ease = gsap.parseEase('power2.inOut');
-  const wipe = 0.4; // the part of each step spent changing websites
-
-  const show = (progress: number) => {
-    const raw = progress * last;
-    const base = Math.min(last - 1, Math.floor(raw));
-    const at = base + ease(gsap.utils.clamp(0, 1, (raw - base - (1 - wipe) / 2) / wipe));
-    items.forEach(({ item, shot }, i) => {
-      const cover = gsap.utils.clamp(0, 1, at - i + 1);
-      item.style.transform = `translateY(${(1 - cover) * 100}%)`;
-      item.style.borderRadius = cover < 1 ? '36px 36px 0 0' : '';
-      shot.style.visibility = cover > 0 && at < i + 1 ? 'visible' : 'hidden';
-      item.classList.toggle('project--front', Math.round(at) === i);
-      const spare = Math.max(0, shot.offsetHeight - list.clientHeight);
-      const scroll = gsap.utils.clamp(0, 1, i ? (raw - i + 0.7) / 1.4 : raw / 0.7);
-      const away = gsap.utils.clamp(0, 1, at - i);
-      shot.style.opacity = String(1 - away * 0.7);
-      shot.style.transform = `translateY(${-Math.min(spare, list.clientHeight * 0.4) * scroll - away * 60}px)`;
+/** Cards swing up into place. Touch screens have no hover, so there the page inside moves with the scroll. */
+function projects(mouse: boolean): void {
+  all('.project').forEach((card, i) => {
+    gsap.from(card, {
+      y: 150,
+      rotation: i % 2 ? 7 : -7,
+      scale: 0.86,
+      opacity: 0,
+      duration: 1.1,
+      delay: innerWidth > 1100 ? (i < 2 ? i : i - 2) * 0.12 : 0,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: card, start: 'top 92%' },
     });
-  };
-  const state = { progress: 0 };
-  const film = gsap.to(state, {
-    progress: 1,
-    ease: 'none',
-    onUpdate: () => show(state.progress),
-    scrollTrigger: {
-      trigger: list,
-      pin: true,
-      scrub: 0.5,
-      start: 'top top',
-      end: () => `+=${innerHeight * 4.4}`,
-      onRefresh: () => show(state.progress),
-    },
+    if (mouse) return;
+    const frame = one('.project__image', card);
+    const shot = one('img', frame);
+    gsap.to(shot, {
+      y: () => (frame.clientHeight - shot.offsetHeight) * 0.8,
+      ease: 'none',
+      scrollTrigger: { trigger: frame, start: 'top 60%', end: 'bottom 12%', scrub: 0.4, invalidateOnRefresh: true },
+    });
   });
-  show(0);
-
-  // Tabbing to a website that is not on screen scrolls the film to it.
-  const onFocus = (event: FocusEvent) => {
-    const index = items.findIndex(({ item }) => item.contains(event.target as Node));
-    if (index < 0 || items[index].item.classList.contains('project--front')) return;
-    const { start, end } = film.scrollTrigger!;
-    requestAnimationFrame(() => scrollTo({ top: start + ((end - start) * index) / last, behavior: 'instant' }));
-  };
-  list.addEventListener('focusin', onFocus);
-  return () => {
-    list.removeEventListener('focusin', onFocus);
-    items.forEach(({ item, shot }) => {
-      item.classList.remove('project--front');
-      item.removeAttribute('style');
-      shot.removeAttribute('style');
-    });
-  };
 }
 
 /** A wide ribbon paints itself down the page, swinging past every step. */
@@ -500,6 +469,12 @@ function dot(): () => void {
     const over = event.target instanceof Element && event.target.closest('.project__image');
     disc.classList.toggle('dot--on', Boolean(over));
   };
+  // The page can slide out from under a still mouse.
+  const scroll = () => disc.classList.remove('dot--on');
   addEventListener('pointermove', move, { passive: true });
-  return () => removeEventListener('pointermove', move);
+  addEventListener('scroll', scroll, { passive: true });
+  return () => {
+    removeEventListener('pointermove', move);
+    removeEventListener('scroll', scroll);
+  };
 }
