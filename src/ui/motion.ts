@@ -34,14 +34,12 @@ export function startMotion(): void {
       skills(wide);
       drawings();
       finale();
-      ribbons('.ribbon--red');
-      projects();
+      wave();
+      const removeFocus = projects(wide);
       const removeTrail = process(wide);
-      journey();
+      const removeRoad = journey();
       numbers();
-      ribbons('.faq + .ribbon');
       headlines();
-      const removeFocus = focusProjects();
       const removeDot = conditions.mouse ? dot() : undefined;
       const removePointer = conditions.mouse ? pointer() : undefined;
 
@@ -50,6 +48,7 @@ export function startMotion(): void {
         removePointer?.();
         removeFocus();
         removeTrail();
+        removeRoad();
         document.documentElement.classList.remove('motion');
       };
     },
@@ -201,12 +200,23 @@ function photo(): void {
   );
 }
 
-/** She slides up beside the closing message. */
+/** She rises through a turning ring of words, and the question mark swings past. */
 function finale(): void {
-  gsap.from('.contact__her', {
-    yPercent: 45,
-    ease: 'none',
-    scrollTrigger: { trigger: '.contact', start: 'top 80%', end: 'top top', scrub: 0.6 },
+  const scrub = { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 };
+  gsap.from('.contact__her', { yPercent: 55, ease: 'power1.out', scrollTrigger: scrub });
+  gsap.from('.finale__ring', { scale: 0.4, rotation: -160, ease: 'power1.out', scrollTrigger: scrub });
+  gsap.fromTo(
+    '.faq__mark',
+    { rotation: -28, yPercent: 20 },
+    { rotation: 24, yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.faq', start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+  );
+  gsap.from('.faq details', {
+    y: 70,
+    opacity: 0,
+    duration: 0.8,
+    stagger: 0.08,
+    ease: 'expo.out',
+    scrollTrigger: { trigger: '.faq details', start: 'top 85%' },
   });
 }
 
@@ -263,58 +273,86 @@ function skills(wide: boolean): void {
   ScrollTrigger.create({ animation: film, trigger: '.skills__view', pin: true, scrub: 0.6, start: 'top top', end: () => `+=${innerHeight * 6.4}`, invalidateOnRefresh: true });
 }
 
-/** Stacked scenes overlap, so bring a scene to the front when its link gets keyboard focus. */
-function focusProjects(): () => void {
-  const list = one('.projects');
-  const onFocus = (event: FocusEvent) => {
-    const link = event.target as HTMLElement;
-    const item = link.closest<HTMLElement>('.project');
-    if (!item || !link.matches(':focus-visible')) return;
-    const index = Array.from(list.children).indexOf(item);
-    const top = list.getBoundingClientRect().top + scrollY + index * item.offsetHeight;
-    requestAnimationFrame(() => scrollTo(0, top));
-  };
-  list.addEventListener('focusin', onFocus);
-  return () => list.removeEventListener('focusin', onFocus);
+/** One long line of words rides a wave across the screen. */
+function wave(): void {
+  gsap.fromTo(
+    '.wave textPath',
+    { attr: { startOffset: '4%' } },
+    { attr: { startOffset: '-95%' }, ease: 'none', scrollTrigger: { trigger: '.wave', start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+  );
 }
 
-/** Full-screen scenes. Each website scrolls inside its frame, then the next scene covers it. */
-function projects(): void {
-  all('.project').forEach((item, i, items) => {
-    const frame = one('.project__image', item);
-    const shot = one('img', item);
-    gsap.to(shot, {
-      y: () => -Math.max(0, Math.min(shot.offsetHeight + 30 - frame.clientHeight, frame.clientHeight * 1.3)),
-      ease: 'none',
-      scrollTrigger: { trigger: item, start: 'top 40%', end: () => `+=${innerHeight * 1.2}`, scrub: 0.6, invalidateOnRefresh: true },
+/** The websites stand on a turning 3D ring; scrolling brings them to the front one by one. */
+function projects(wide: boolean): () => void {
+  const list = one('.projects');
+  const items = all('.project', list).map((item) => ({
+    item,
+    frame: one('.project__image', item),
+    shot: one('img', item),
+    text: one('.project__text', item),
+    ghost: one('.project__ghost', item),
+  }));
+  const step = 360 / items.length;
+  const last = items.length - 1;
+
+  const turn = (progress: number) => {
+    const raw = progress * last;
+    const base = Math.min(last - 1, Math.floor(raw));
+    const t = raw - base;
+    // Rest a little on every website before turning to the next.
+    const eased = gsap.parseEase('power2.inOut')(gsap.utils.clamp(0, 1, (t - 0.12) / 0.76));
+    const at = base + eased;
+    const radius = innerWidth * (wide ? 0.44 : 0.72);
+    items.forEach(({ item, frame, shot, text, ghost }, i) => {
+      const angle = (i - at) * step;
+      const facing = Math.cos((angle * Math.PI) / 180);
+      const x = Math.sin((angle * Math.PI) / 180) * radius;
+      frame.style.transform = `perspective(1500px) translate3d(${x}px, ${(1 - facing) * -26}px, ${(facing - 1) * radius}px) rotateY(${angle * 0.55}deg)`;
+      frame.style.opacity = String(gsap.utils.clamp(0, 1, facing * 2.2 + 0.4));
+      const near = gsap.utils.clamp(0, 1, 1 - Math.abs(i - at) * 1.9);
+      text.style.opacity = String(near);
+      text.style.transform = `translateY(${(i - at) * 90}px)`;
+      ghost.style.opacity = String(near);
+      ghost.style.transform = `translateX(${(i - at) * innerWidth * 0.6}px)`;
+      item.style.zIndex = String(Math.round(facing * 10) + 20);
+      item.classList.toggle('project--front', near > 0.5);
+      const spare = Math.max(0, shot.offsetHeight + 30 - frame.clientHeight);
+      const scroll = gsap.utils.clamp(0, 1, raw - i + 0.5);
+      shot.style.transform = `translateY(${-Math.min(spare, frame.clientHeight * 1.1) * scroll}px)`;
     });
-    gsap.from(one('h3', item), {
-      yPercent: 60,
-      opacity: 0,
-      duration: 0.8,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: item, start: 'top 45%' },
-    });
-    gsap.fromTo(
-      frame,
-      { rotationY: -32, rotationX: 10, scale: 0.86 },
-      { rotationY: 0, rotationX: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top top', scrub: 0.4 } },
-    );
-    gsap.fromTo(
-      one('.project__ghost', item),
-      { x: () => innerWidth * 0.35 },
-      { x: () => -innerWidth * 0.35, ease: 'none', scrollTrigger: { trigger: item, start: 'top bottom', end: () => `+=${innerHeight * 2}`, scrub: 0.6, invalidateOnRefresh: true } },
-    );
-    const next = items[i + 1];
-    if (next) {
-      gsap.to(one('.project__scene', item), {
-        scale: 0.9,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true },
-      });
-    }
+  };
+  const state = { progress: 0 };
+  const ring = gsap.to(state, {
+    progress: 1,
+    ease: 'none',
+    onUpdate: () => turn(state.progress),
+    scrollTrigger: {
+      trigger: list,
+      pin: true,
+      scrub: 0.7,
+      start: 'top top',
+      end: () => `+=${innerHeight * 4.6}`,
+      onRefresh: () => turn(state.progress),
+    },
   });
+  turn(0);
+
+  // Keyboard users reach every link: turn the ring to the website whose link has focus.
+  const onFocus = (event: FocusEvent) => {
+    const link = event.target as HTMLElement;
+    const index = items.findIndex(({ item }) => item.contains(link));
+    const trigger = ring.scrollTrigger;
+    if (index < 0 || !trigger || !link.matches(':focus-visible')) return;
+    requestAnimationFrame(() => scrollTo(0, trigger.start + ((trigger.end - trigger.start) * index) / last));
+  };
+  list.addEventListener('focusin', onFocus);
+  return () => {
+    list.removeEventListener('focusin', onFocus);
+    items.forEach(({ item, frame, shot, text, ghost }) => {
+      item.classList.remove('project--front');
+      [item, frame, shot, text, ghost].forEach((el) => el.removeAttribute('style'));
+    });
+  };
 }
 
 /** A wide ribbon paints itself down the page, swinging past every step. */
@@ -370,20 +408,65 @@ function process(wide: boolean): () => void {
   };
 }
 
-/** The line grows and each year fills from outline to red. */
-function journey(): void {
-  gsap.from('.line__fill', {
-    scaleY: 0,
+/** The years travel past sideways along a road that draws itself. */
+function journey(): () => void {
+  const view = one('.journey__view');
+  const line = one('.line');
+  const road = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const item = document.createElement('li');
+  item.className = 'road';
+  item.setAttribute('aria-hidden', 'true');
+  path.setAttribute('pathLength', '1000');
+  road.append(path);
+  item.append(road);
+  line.prepend(item);
+  const distance = () => Math.max(0, line.scrollWidth - document.documentElement.clientWidth);
+
+  const draw = () => {
+    const width = line.scrollWidth;
+    const height = line.clientHeight;
+    const wave = Math.max(320, innerWidth * 0.3);
+    let d = `M-20 ${height / 2}`;
+    for (let x = -20, up = true; x < width + wave; x += wave, up = !up) {
+      const bend = height * 0.16 * (up ? -1 : 1);
+      d += `C${x + wave * 0.35} ${height / 2 + bend} ${x + wave * 0.65} ${height / 2 + bend} ${x + wave} ${height / 2}`;
+    }
+    road.setAttribute('width', String(width));
+    road.setAttribute('height', String(height));
+    path.setAttribute('d', d);
+  };
+  draw();
+  ScrollTrigger.addEventListener('refreshInit', draw);
+
+  const travel = gsap.to(line, {
+    x: () => -distance(),
     ease: 'none',
-    scrollTrigger: { trigger: '.line', start: 'top 65%', end: 'bottom 65%', scrub: true },
+    scrollTrigger: { trigger: view, pin: true, scrub: 0.6, start: 'top top', end: () => `+=${distance() * 1.1}`, invalidateOnRefresh: true },
   });
-  all('.stop').forEach((stop) => {
+  gsap.fromTo(
+    path,
+    { strokeDasharray: '1000 1000', strokeDashoffset: 850 },
+    { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: view, start: 'top 60%', end: () => `+=${distance() * 1.1 + innerHeight * 0.4}`, scrub: 0.6, invalidateOnRefresh: true } },
+  );
+  all('.stop').forEach((stop, i) => {
     gsap.fromTo(
       one('.stop__when', stop),
       { '--fill': '0%' },
-      { '--fill': '100%', ease: 'none', scrollTrigger: { trigger: stop, start: 'top 85%', end: 'center 55%', scrub: 0.3 } },
+      { '--fill': '100%', ease: 'none', scrollTrigger: { trigger: stop, containerAnimation: travel, start: 'left 88%', end: 'left 30%', scrub: true } },
     );
+    if (!i) return;
+    gsap.from(one('div', stop), {
+      y: i % 2 ? -70 : 70,
+      opacity: 0,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: stop, containerAnimation: travel, start: 'left 90%', end: 'left 50%', scrub: true },
+    });
   });
+  return () => {
+    ScrollTrigger.removeEventListener('refreshInit', draw);
+    item.remove();
+  };
 }
 
 /** Giant figures slide in from alternate sides while they count up. */

@@ -234,11 +234,6 @@
     #ffcfdf;
 }
 
-.motion .project {
-  position: sticky;
-  top: 0;
-}
-
 .project__scene {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
@@ -377,6 +372,9 @@
 
 /* journey */
 .journey {
+  overflow: clip;
+  padding-top: var(--section);
+  background: linear-gradient(var(--paper), #e6daff 14%, #ecdfff);
   padding-bottom: var(--section);
 }
 
@@ -536,6 +534,14 @@
 }
 
 /* faq */
+.faq__mark {
+  display: block;
+  width: fit-content;
+  margin: 0.08em 0 0 0.5em;
+  color: #ffb08c;
+  font: italic 400 clamp(12rem, 27vw, 28rem) / 0.8 var(--serif);
+}
+
 .faq {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
@@ -592,12 +598,13 @@
   padding: 0 40px 26px 0;
 }
 
-/* contact */
+/* contact: a centred closing scene */
 .contact {
   position: relative;
   isolation: isolate;
   overflow: clip;
   background: #ffc9dc;
+  text-align: center;
 }
 
 .contact .silk {
@@ -606,39 +613,97 @@
 }
 
 .contact .wrap {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 64px;
-  min-height: 100svh;
-  padding-block: clamp(110px, 13vw, 180px) 28px;
+  align-items: center;
+  padding-top: clamp(130px, 13vw, 200px);
 }
 
 .contact h2 {
-  max-width: 11em;
-  font-size: clamp(3.1rem, 9.4vw, 9.6rem);
+  max-width: 10.5em;
+  font-size: clamp(3rem, min(8.6vw, 16svh), 9.4rem);
 }
 
 .contact__open {
+  margin-top: 36px;
   font-size: 1.25rem;
 }
 
 .contact__email {
   display: inline-block;
   padding-block: 10px;
-  font-size: clamp(1.3rem, 3.3vw, 3.1rem);
+  font-size: clamp(1.3rem, 4vw, 4rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
+.contact .actions {
+  justify-content: center;
+}
+
+.finale {
+  position: relative;
+  width: min(100%, 860px, 104svh);
+  margin-top: clamp(30px, 4vw, 60px);
+  aspect-ratio: 1 / 0.9;
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+
+.finale__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.finale__ring path {
+  fill: rgb(255 255 255 / 0.4);
+}
+
+.finale__ring text {
+  fill: var(--ink);
+  font-size: 54px;
+  font-stretch: 84%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.motion .finale__ring text,
+.motion .finale__ring path {
+  transform-origin: 300px 300px;
+  animation: ring 26s linear infinite;
+}
+
+@keyframes ring {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.contact__her {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  width: 72%;
+  height: auto;
+}
+
 .footer {
+  position: absolute;
+  inset: auto var(--gutter) 24px;
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 4px 28px;
+}
+
+.footer span:nth-child(2) {
+  margin-right: auto;
 }
 
 .footer a {
@@ -770,6 +835,10 @@
 
 /* the smallest phones */
 @media (max-width: 767px) and (max-height: 700px) {
+  .motion .projects .project__image {
+    height: 33svh;
+  }
+
   .motion .skill {
     gap: 10px;
     padding-top: 172px;
@@ -815,5 +884,261 @@
   *::before,
   *::after {
     transition: none !important;
+  }
+}
+
+/* work: with motion on, the websites stand on a 3D ring (src/ui/motion.ts) */
+.motion .projects {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  background:
+    radial-gradient(closest-side, rgb(255 255 255 / 0.9), transparent) 50% 30% / 90vw 90svh no-repeat,
+    linear-gradient(var(--paper), #ffcfdf 45%, #ffc2a8 130%);
+}
+
+.motion .project {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+}
+
+.motion .project__scene {
+  position: static;
+  display: block;
+  max-width: none;
+  padding: 0;
+  perspective: none;
+}
+
+.motion .project__image {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  width: min(50vw, 92svh);
+  height: 51svh;
+  margin-left: calc(min(50vw, 92svh) / -2);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.motion .project--front :is(a, .project__image) {
+  pointer-events: auto;
+}
+
+.motion .project__text {
+  position: absolute;
+  right: max(var(--gutter), calc((100vw - 1680px) / 2));
+  bottom: 4svh;
+  left: max(var(--gutter), calc((100vw - 1680px) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0 40px;
+}
+
+.motion .project__type,
+.motion .project h3 {
+  grid-column: 1;
+}
+
+.motion .project__type {
+  align-self: end;
+  margin-bottom: 6px;
+}
+
+.motion .project h3 {
+  font-size: clamp(2.3rem, min(6.6vw, 13svh), 7rem);
+}
+
+.motion .project h3 + p {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: end;
+  max-width: 46ch;
+  margin: 0 0 72px;
+}
+
+.motion .project .button {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.motion .project__ghost {
+  top: 24svh;
+  bottom: auto;
+}
+
+/* words on a wave */
+.wave {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 27vw, 460px);
+  overflow: clip;
+}
+
+.wave path {
+  fill: none;
+}
+
+.wave text {
+  fill: var(--red);
+  font-size: 128px;
+  font-stretch: 84%;
+  font-weight: 830;
+  letter-spacing: -0.04em;
+}
+
+html:not(.motion) .line {
+  width: auto;
+  margin-inline: var(--gutter);
+  padding-inline: clamp(30px, 5vw, 84px) 0;
+}
+
+/* journey: with motion on, the years pass sideways */
+.motion .journey {
+  padding-top: 0;
+}
+
+.motion .journey__view {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+}
+
+.motion .journey h2 {
+  position: absolute;
+  z-index: 1;
+  top: 116px;
+  right: 0;
+  left: 0;
+}
+
+.motion .line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0 8vw 0 max(var(--gutter), calc((100vw - 1520px) / 2));
+}
+
+.motion .line::before,
+.motion .line__fill,
+.motion .stop::before {
+  display: none;
+}
+
+.road {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.road svg {
+  display: block;
+}
+
+.road path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: clamp(46px, 7vw, 110px);
+  stroke-linecap: round;
+}
+
+.motion .stop {
+  display: block;
+  width: max-content;
+  margin-right: clamp(60px, 10vw, 170px);
+  padding: 47svh 0 0;
+}
+
+.motion .stop:last-child {
+  margin-right: 0;
+}
+
+.motion .stop:nth-of-type(odd) {
+  padding-top: 40svh;
+}
+
+.motion .stop__when {
+  font-size: clamp(4rem, min(12vw, 24svh), 12rem);
+  letter-spacing: -0.03em;
+}
+
+.motion .stop > div {
+  max-width: 30rem;
+  margin-top: 14px;
+}
+
+.motion .stop h3 {
+  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
+}
+
+/* sits in the open space the pinned road leaves below itself */
+.motion .journey__foot {
+  position: relative;
+  margin-top: -13svh;
+}
+
+@media (max-width: 767px) {
+  .motion .project__image {
+    top: 138px;
+    width: 76vw;
+    height: 40svh;
+    margin-left: -38vw;
+  }
+
+  .motion .project__text {
+    display: block;
+    bottom: 20px;
+  }
+
+  .motion .project h3 + p {
+    margin-block: 8px 14px;
+  }
+
+  .motion .project__ghost {
+    top: 30svh;
+  }
+
+  .motion .journey h2 {
+    top: 150px;
+  }
+
+  .motion .stop__when {
+    font-size: 15.5vw;
+  }
+
+  .motion .stop > div {
+    max-width: 78vw;
+  }
+
+  .faq__mark {
+    display: none;
+  }
+
+  .finale {
+    width: 112%;
+  }
+
+  .contact .footer {
+    position: static;
+    order: 1;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  .finale {
+    order: 2;
   }
 }

@@ -19,7 +19,9 @@ startMotion();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll<HTMLCanvasElement>('.silk').forEach((canvas) => paintSilk(canvas, still));
 
-if (!still) void startGaze();
-
 const enterHero = prepareHero();
-void runLoader().then(enterHero);
+void runLoader().then(() => {
+  enterHero();
+  // The sheet of looks is large, so unpack it once the entrance has played.
+  if (!still) setTimeout(() => void startGaze(), 1500);
+});

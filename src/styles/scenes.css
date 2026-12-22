@@ -132,37 +132,6 @@
   border-radius: 999px 999px 28px 28px;
 }
 
-/* finale */
-.contact__her {
-  position: absolute;
-  z-index: -1;
-  right: -2vw;
-  bottom: 0;
-  width: min(47vw, 88svh);
-  height: auto;
-}
-
-@media (min-width: 1024px) {
-  .contact h2 {
-    max-width: 58%;
-    font-size: clamp(3.1rem, min(6.6vw, 13svh), 7.4rem);
-  }
-
-  .contact .wrap > div {
-    max-width: 52%;
-  }
-
-  .contact .footer {
-    width: 48%;
-  }
-}
-
-@media (max-width: 1023px) {
-  .contact__her {
-    display: none;
-  }
-}
-
 @media (max-width: 767px) {
   .scene {
     max-height: 25svh;

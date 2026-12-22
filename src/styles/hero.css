@@ -130,8 +130,8 @@
   bottom: 0;
   left: clamp(-10px, 1.5vw, 40px);
   width: min(57vw, 100svh, 1080px);
-  aspect-ratio: 752 / 500;
-  }
+  aspect-ratio: 956 / 636;
+}
 
 .hero__her img,
 .hero__her canvas {
@@ -275,18 +275,6 @@
   color: transparent;
   text-decoration: none;
   -webkit-text-stroke: 1.5px var(--ink);
-}
-
-.ribbon--red p {
-  color: var(--red);
-}
-
-.ribbon--red s {
-  -webkit-text-stroke-color: var(--red);
-}
-
-.ribbon--red i {
-  background: var(--ink);
 }
 
 @media (max-width: 767px) {

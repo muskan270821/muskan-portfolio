@@ -2,35 +2,41 @@
  * The hero portrait keeps its eyes on the visitor's cursor.
  *
  * `hero-looks.webp` holds the head in five looks plus the frames between them. Joined up they make
- * a loop (front, right, up-right, up, front) with a branch from right to far right. The cursor picks
+ * a loop (front, eyes right, head right, up-right, up, front) with a branch to far right. The eyes
+ * always leave first and the head follows, the way people really look at things. The cursor picks
  * a spot on that map and the head eases towards it, so it can change direction at any moment.
  */
-const COLUMNS = 7;
-const CELL = { x: 160, width: 460, height: 390, gap: 4 };
+const COLUMNS = 8;
+const CELL = { x: 204, width: 584, height: 496, gap: 4 };
 
 const run = (from: number, to: number) =>
   Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + Math.sign(to - from) * i);
-const LOOP = [0, ...run(6, 16), 1, ...run(40, 37), 4, ...run(36, 32), 3, ...run(31, 21)];
-const BRANCH = [1, ...run(17, 20), 2];
-const RIGHT = 12;
-/** Where the photographed looks sit on LOOP: front, right, up-right, up. */
-const POSES = [0, RIGHT, 17, 23];
-const BLINK = [41, 42, 5, 5, 42, 41, 0];
+const LOOP = [0, ...run(7, 9), 1, ...run(10, 20), 2, ...run(25, 28), 4, ...run(29, 33), 5, ...run(34, 44)];
+const BRANCH = [2, ...run(21, 24), 3];
+/** Where the photographed looks sit on LOOP. */
+const EYES = 4;
+const RIGHT = 16;
+const UP_RIGHT = 21;
+const UP = 27;
+const POSES = [0, EYES, RIGHT, UP_RIGHT, UP];
+const BLINK = [45, 46, 6, 6, 46, 45, 0];
 
 /** `loop` is a position on LOOP; `branch` is only above zero while `loop` is at RIGHT. */
 type Spot = { loop: number; branch: number };
 type Stretch = { from: [number, number]; to: [number, number]; spot: (t: number) => Spot };
 
 /** Where each stretch sits around her face: x to the right, y upwards, both about 0 to 1. */
+const between = (from: number, to: number) => (t: number) => ({ loop: from + (to - from) * t, branch: 0 });
 const MAP: Stretch[] = [
-  { from: [0, 0], to: [0.5, 0], spot: (t) => ({ loop: 12 * t, branch: 0 }) },
-  { from: [0.5, 0], to: [1, 0], spot: (t) => ({ loop: RIGHT, branch: 5 * t }) },
-  { from: [0.5, 0], to: [0.72, 0.75], spot: (t) => ({ loop: 12 + 5 * t, branch: 0 }) },
-  { from: [0.72, 0.75], to: [0.1, 0.85], spot: (t) => ({ loop: 17 + 6 * t, branch: 0 }) },
-  { from: [0.1, 0.85], to: [0, 0], spot: (t) => ({ loop: 23 + 12 * t, branch: 0 }) },
+  { from: [0, 0], to: [0.24, 0], spot: between(0, EYES) },
+  { from: [0.24, 0], to: [0.62, 0], spot: between(EYES, RIGHT) },
+  { from: [0.62, 0], to: [1, 0], spot: (t) => ({ loop: RIGHT, branch: 5 * t }) },
+  { from: [0.62, 0], to: [0.74, 0.75], spot: between(RIGHT, UP_RIGHT) },
+  { from: [0.74, 0.75], to: [0.1, 0.85], spot: between(UP_RIGHT, UP) },
+  { from: [0.1, 0.85], to: [0, 0], spot: between(UP, LOOP.length) },
 ];
-/** Without a mouse she looks around by herself: right, front, up, up-right, front. */
-const TOUR: Spot[] = [12, 0, 23, 17, 0].map((loop) => ({ loop, branch: 0 }));
+/** Without a mouse she looks around by herself. */
+const TOUR: Spot[] = [EYES, RIGHT, 0, UP, UP_RIGHT, 0].map((loop) => ({ loop, branch: 0 }));
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const wrap = (loop: number) => ((loop % LOOP.length) + LOOP.length) % LOOP.length;
@@ -122,7 +128,7 @@ export async function startGaze(): Promise<void> {
     }
     const distance = left();
     if (distance > 0) {
-      speed += (Math.min(44, distance * 7 + 2) - speed) * Math.min(1, seconds * 9);
+      speed += (Math.min(56, distance * 7 + 2) - speed) * Math.min(1, seconds * 9);
       travel(speed * seconds);
       if (now.branch > 0) paint(BRANCH, now.branch);
       else paint(LOOP, now.loop);
