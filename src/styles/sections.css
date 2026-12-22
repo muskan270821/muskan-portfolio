@@ -586,6 +586,7 @@
   position: relative;
   z-index: 2;
   padding-block: clamp(90px, 10vw, 150px) 40px;
+  font-size: clamp(2.4rem, 5vw, 5rem);
 }
 
 .skills .wrap {
