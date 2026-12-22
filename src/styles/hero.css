@@ -384,3 +384,33 @@
   .float--3 { top: 34%; right: -6%; }
   .float--4 { top: 52%; right: -4%; }
 }
+
+/* Short laptop screens: keep the floating windows clear of the intro text */
+@media (min-width: 768px) and (max-height: 820px) {
+  .float {
+    width: min(13vw, 22vh);
+  }
+
+  .float--2,
+  .float--3 {
+    width: min(11vw, 18vh);
+  }
+
+  .float--3 {
+    top: 49%;
+  }
+
+  .float--4 {
+    top: 44%;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .float--3 {
+    display: none;
+  }
+
+  .float--4 {
+    top: 29%;
+  }
+}
