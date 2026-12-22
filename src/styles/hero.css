@@ -1,0 +1,338 @@
+/* Default state = readable, static. `.motion` on <html> switches on the pinned film. */
+.header {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  background: rgb(246 245 243 / 0.94);
+}
+
+.header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px clamp(16px, 2.2vw, 34px);
+  min-height: 68px;
+}
+
+.header__name {
+  margin-right: auto;
+  padding-block: 10px;
+  font-size: 1.1rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.header__name span {
+  color: var(--red);
+}
+
+.nav {
+  display: flex;
+  gap: inherit;
+}
+
+.nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-weight: 540;
+  text-decoration: none;
+  background: linear-gradient(var(--red), var(--red)) 0 82% / 0 2px no-repeat;
+  transition: background-size 0.25s, color 0.2s;
+}
+
+.nav a:hover,
+.nav a[aria-current] {
+  background-size: 100% 2px;
+}
+
+.nav a[aria-current] {
+  color: var(--red);
+}
+
+.hero {
+  position: relative;
+  overflow: clip;
+  background: var(--paper);
+}
+
+.hero__frame {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1100px;
+  overflow: clip;
+  perspective: 1500px;
+}
+
+.motion .hero__frame {
+  max-height: none;
+}
+
+.hero__name {
+  position: absolute;
+  inset: 13% 0 auto;
+  font-size: clamp(5rem, 22.6vw, 27rem);
+  font-stretch: 80%;
+  font-weight: 860;
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hero__her {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  height: 82%;
+  max-width: none;
+  aspect-ratio: 980 / 1500;
+  object-fit: cover;
+  object-position: 50% 0;
+  translate: -50% 0;
+  filter: grayscale(1) contrast(1.08);
+}
+
+.hero__left,
+.hero__right {
+  position: absolute;
+  bottom: clamp(36px, 8vh, 84px);
+}
+
+.hero__left {
+  left: var(--gutter);
+  width: min(33vw, 480px);
+}
+
+.hero__role {
+  font-size: clamp(2.2rem, 4vw, 3.9rem);
+  font-stretch: 88%;
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.hero__role em {
+  display: block;
+}
+
+.hero__right {
+  right: var(--gutter);
+  width: min(27vw, 370px);
+}
+
+.hero__right p {
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* laptop, all CSS. The camera flies into its screen. */
+.laptop {
+  --w: min(46vw, 760px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  height: calc(var(--w) * 0.625);
+  margin: calc(var(--w) * -0.36) 0 0 calc(var(--w) * -0.5);
+  transform-style: preserve-3d;
+  visibility: hidden;
+}
+
+.laptop__lid,
+.laptop__base {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.laptop__lid {
+  padding: 2.1%;
+  border-radius: calc(var(--w) * 0.024);
+  background: #17171a;
+  box-shadow: 0 0 0 2px #b50d0d;
+  transform-origin: 50% 100%;
+}
+
+.laptop__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--w) * 0.008);
+  background: #fff;
+}
+
+.laptop__screen div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.4%;
+  padding: 2.4%;
+}
+
+.laptop__screen img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.laptop__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: var(--white, 0);
+}
+
+.laptop__base {
+  border-radius: 0 0 calc(var(--w) * 0.03) calc(var(--w) * 0.03);
+  background:
+    radial-gradient(closest-side, #a80c0c 98%, transparent) 50% 92% / 32% 24% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 0.4%, #2b2b30 0.4% 6.2%, transparent 6.2% 6.66%) 50% 14% / 90% 48% no-repeat,
+    linear-gradient(#e01010, #c20d0d);
+  transform: translateY(100%) rotateX(90deg);
+  transform-origin: 50% 0;
+}
+
+.laptop__base::before {
+  content: '';
+  position: absolute;
+  inset: 7% 5% 47%;
+  border-radius: 6px;
+  background: repeating-linear-gradient(#17171a 0 3%, transparent 3% 20%);
+}
+
+/* opening statement */
+.pitch {
+  padding-block: clamp(120px, 20vh, 240px) var(--section);
+}
+
+.pitch p {
+  max-width: 20em;
+  font-size: clamp(2.3rem, 6vw, 5.9rem);
+  font-stretch: 88%;
+  font-weight: 740;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+/* giant sliding words */
+.ribbon {
+  overflow: clip;
+  padding-block: clamp(24px, 3vw, 48px);
+}
+
+.ribbon p {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  width: max-content;
+  font-size: clamp(3.6rem, 10.5vw, 10rem);
+  font-stretch: 82%;
+  font-weight: 830;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ribbon p + p {
+  margin-left: -34vw;
+}
+
+.ribbon i {
+  width: 0.17em;
+  height: 0.17em;
+  background: var(--red);
+  rotate: 45deg;
+}
+
+.ribbon s {
+  color: transparent;
+  text-decoration: none;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.ribbon--red p {
+  color: var(--red);
+}
+
+.ribbon--red s {
+  -webkit-text-stroke-color: var(--red);
+}
+
+.ribbon--red i {
+  background: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .header .wrap {
+    flex-wrap: wrap;
+    padding-block: 8px 0;
+  }
+
+  .nav {
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .hero__frame {
+    height: 100svh;
+    min-height: 640px;
+  }
+
+  .hero__name {
+    top: 124px;
+    font-size: 25vw;
+  }
+
+  .hero__her {
+    bottom: 196px;
+    height: calc(100% - 196px - 168px);
+    -webkit-mask: linear-gradient(#000 82%, transparent);
+    mask: linear-gradient(#000 82%, transparent);
+  }
+
+  .hero__left {
+    bottom: 128px;
+    width: auto;
+  }
+
+  .hero__role em {
+    display: inline;
+  }
+
+  .hero__right {
+    left: var(--gutter);
+    bottom: 24px;
+    width: auto;
+  }
+
+  .hero__right p {
+    display: none;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .hero .button {
+    flex: 1;
+    padding-inline: 12px;
+  }
+
+  .laptop {
+    --w: 82vw;
+  }
+}

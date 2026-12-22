@@ -1,26 +1,21 @@
 :root {
   /* colour */
-  --roast: #140c08;
-  --cocoa: #22150e;
-  --milk: #f7ede3;
-  --latte: #c9b3a1;
-  --marigold: #ffb347;
-  --ember: #ff7a2f;
-  --clay: #8a6a55;
-  --hairline: rgb(138 106 85 / 0.45);
-  --fire: linear-gradient(115deg, var(--marigold), var(--ember));
+  --paper: #f6f5f3;
+  --ink: #121214;
+  --red: #e01010;
+  --red-on-ink: #ff3b30;
+  --grey: #5e5e64;
+  --mist: #e6e4e0;
+  --rule: rgb(18 18 20 / 0.16);
 
   /* space */
   --gutter: clamp(20px, 5vw, 80px);
-  --section: clamp(88px, 11vw, 168px);
-  --measure: 60ch;
+  --section: clamp(96px, 13vw, 200px);
 
-  /* shape */
-  --radius: 20px;
+  --radius: 24px;
   --pill: 999px;
 
-  /* motion */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-
-  --font: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+  --sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --hand: 'Caveat', cursive;
 }
