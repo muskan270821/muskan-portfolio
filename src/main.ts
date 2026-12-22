@@ -6,14 +6,14 @@ import './styles/base.css';
 import './styles/loader.css';
 import './styles/hero.css';
 import './styles/sections.css';
-import './styles/scenes.css';
 import { startGaze } from './ui/gaze';
 import { runLoader } from './ui/loader';
 import { prepareHero, startMotion } from './ui/motion';
-import { trackSections } from './ui/nav';
+import { setUpMenu, trackSections } from './ui/nav';
 import { paintSilk } from './ui/silk';
 
 trackSections();
+setUpMenu();
 startMotion();
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
