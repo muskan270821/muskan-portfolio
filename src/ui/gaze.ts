@@ -7,9 +7,9 @@
 const COLUMNS = 8;
 const CELL = { width: 720, height: 625, gap: 4 };
 /** Frames where the head may rest. The ones in between are only passed through. */
-const LEFT = { near: 4, far: 0 };
-const FRONT = 20;
-const RIGHT = { near: 29, far: 31 };
+export const LEFT = { near: 4, far: 0 };
+export const FRONT = 20;
+export const RIGHT = { near: 29, far: 31 };
 /** Without a mouse she looks around by herself. */
 const TOUR = [RIGHT.far, FRONT, LEFT.far, FRONT];
 
@@ -17,21 +17,20 @@ const FOLLOW_PER_SECOND = 16;
 const TURN_TIME = 420;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export async function startGaze(): Promise<void> {
-  const box = document.querySelector<HTMLElement>('.hero__her')!;
-  const body = box.querySelector<HTMLImageElement>('img')!;
-  const sheet = box.querySelector<HTMLImageElement>('.hero__sheet')!;
-  const canvas = box.querySelector('canvas')!;
+/** Gets a canvas ready to show any frame of the head turning; null if the pictures cannot load. */
+export async function portrait(canvas: HTMLCanvasElement): Promise<((frame: number) => void) | null> {
+  const body = document.querySelector<HTMLImageElement>('.hero__her img')!;
+  const sheet = document.querySelector<HTMLImageElement>('.hero__sheet')!;
   const context = canvas.getContext('2d');
-  if (!context) return;
+  if (!context) return null;
   try {
     await Promise.all([body.decode(), sheet.decode()]);
   } catch {
-    return; // the still portrait stays in place
+    return null; // the still portrait stays in place
   }
-
+  context.drawImage(body, 0, 0, canvas.width, canvas.height);
   let painted = -1;
-  const paint = (frame: number) => {
+  return (frame) => {
     if (frame === painted) return;
     painted = frame;
     const { width, height, gap } = CELL;
@@ -40,6 +39,12 @@ export async function startGaze(): Promise<void> {
     context.clearRect(0, 0, width, height);
     context.drawImage(sheet, column * (width + gap), row * (height + gap), width, height, 0, 0, width, height);
   };
+}
+
+export async function startGaze(): Promise<void> {
+  const box = document.querySelector<HTMLElement>('.hero__her')!;
+  const paint = await portrait(box.querySelector('canvas')!);
+  if (!paint) return;
 
   const touch = matchMedia('(hover: none)').matches;
   let now = FRONT;
@@ -111,7 +116,6 @@ export async function startGaze(): Promise<void> {
   addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest);
 
-  context.drawImage(body, 0, 0, canvas.width, canvas.height);
   paint(FRONT);
   box.classList.add('hero__her--live');
   new IntersectionObserver(([entry]) => {

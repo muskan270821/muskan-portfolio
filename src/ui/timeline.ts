@@ -41,18 +41,18 @@ export function rail(mouse: boolean): () => void {
     spots = cards.map((card) => ({ left: card.offsetLeft, width: card.offsetWidth }));
     const turns = cards.map((card, i) => ({ x: spots[i].left + spots[i].width / 2, y: card.offsetTop - room }));
     dots.forEach((dot, i) => (dot.style.translate = `${turns[i].x}px ${turns[i].y}px`));
-    // Level over each card, then a deep bend that dips between it and the next.
-    const flat = spots[0].width * 0.36;
+    // A soft wave: a crest at each dot and a shallow dip between two cards.
+    const flat = spots[0].width * 0.06;
     const gap = turns[1].x - turns[0].x;
-    const dip = view.clientHeight * 0.34;
+    const dip = room * 0.9;
     const last = turns[turns.length - 1];
     const points = [
       { x: turns[0].x - gap, y: turns[0].y },
-      { x: turns[0].x - gap / 2, y: turns[1].y + dip },
+      { x: turns[0].x - gap / 2, y: (turns[0].y + turns[1].y) / 2 + dip },
     ];
     turns.forEach(({ x, y }, i) => {
       const next = turns[i + 1] ?? turns[i - 1];
-      points.push({ x: x - flat, y }, { x: x + flat, y }, { x: x + gap / 2, y: Math.max(y, next.y) + dip });
+      points.push({ x: x - flat, y }, { x: x + flat, y }, { x: x + gap / 2, y: (y + next.y) / 2 + dip });
     });
     points.push({ x: Math.max(last.x + gap, wide + 100), y: last.y });
     let d = '';

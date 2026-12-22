@@ -1,12 +1,13 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { FRONT, LEFT, RIGHT, portrait } from './gaze';
 import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<HTMLElement>(selector));
-const one = (selector: string, root: ParentNode = document) =>
-  root.querySelector<HTMLElement>(selector)!;
+const one = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
+  root.querySelector<T>(selector)!;
 
 /**
  * Every animation lives in here. The page is complete without it: with reduced
@@ -31,7 +32,7 @@ export function startMotion(): void {
       hero(wide);
       pitch();
       ribbons('.ribbon--tools');
-      photo();
+      const removeGuide = guide();
       const removeChat = skills();
       const removeRail = rail(Boolean(conditions.mouse));
       const removeTrail = process(wide);
@@ -48,6 +49,7 @@ export function startMotion(): void {
         removePointer?.();
         removeTrail();
         removeChat();
+        removeGuide();
         removeRail();
         document.documentElement.classList.remove('motion');
       };
@@ -169,28 +171,71 @@ function ribbons(selector: string): void {
   });
 }
 
-function photo(): void {
-  gsap.from('.photo__arch', {
-    clipPath: 'inset(100% 0 0 0 round 999px 999px 28px 28px)',
-    duration: 1.1,
-    ease: 'expo.inOut',
-    scrollTrigger: { trigger: '.photo', start: 'top 75%' },
-  });
-  gsap.from('.photo img', {
-    yPercent: 100,
-    duration: 1.3,
-    delay: 0.45,
-    ease: 'expo.out',
-    scrollTrigger: { trigger: '.photo', start: 'top 75%' },
-  });
-  gsap.from('.photo__badge', {
-    scale: 0,
-    rotation: -90,
-    duration: 0.8,
-    delay: 0.7,
-    ease: 'expo.out',
-    scrollTrigger: { trigger: '.photo', start: 'top 75%' },
-  });
+/**
+ * One portrait for two sections. She starts beside the About text, looking at it, then slides down
+ * into the services and turns her head to face the chat there. She lives in the services, which hold
+ * still while scrolling, and is shifted up to About until then.
+ */
+function guide(): () => void {
+  const her = one('.guide');
+  const canvas = one<HTMLCanvasElement>('canvas', her);
+  const place = one('.photo__clip', one('.photo'));
+  const services = one('#services');
+  const look = { start: FRONT, turned: 0 };
+  let paint: ((frame: number) => void) | null = null;
+  let stopped = false;
+  const draw = () => paint?.(Math.round(look.start + (LEFT.far - look.start) * look.turned));
+
+  const near = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      paint = await portrait(canvas);
+      if (!paint || stopped) return;
+      draw();
+      her.classList.add('guide--live');
+    },
+    { rootMargin: '100% 0px' },
+  );
+  near.observe(place);
+
+  const enter = { trigger: '.photo', start: 'top 75%' };
+  gsap.from('.guide .photo__arch', { clipPath: 'inset(100% 0 0 0 round 999px 999px 28px 28px)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: enter });
+  gsap.from('.guide .photo__clip', { opacity: 0, duration: 0.3, delay: 0.45, scrollTrigger: enter });
+  gsap.from('.guide__her', { yPercent: 100, duration: 1.3, delay: 0.45, ease: 'expo.out', scrollTrigger: enter });
+  gsap.from('.photo__badge', { scale: 0, rotation: -90, duration: 0.8, delay: 0.7, ease: 'expo.out', scrollTrigger: enter });
+  gsap.to(look, { start: RIGHT.far, duration: 0.7, delay: 1.5, ease: 'sine.inOut', onUpdate: draw, scrollTrigger: enter });
+
+  const shift = () => {
+    const from = place.getBoundingClientRect();
+    const to = services.getBoundingClientRect();
+    return {
+      x: from.left - to.left - her.offsetLeft,
+      y: from.top - to.top - her.offsetTop,
+      scale: from.width / her.offsetWidth,
+    };
+  };
+  const wide = () => innerWidth > innerHeight && innerWidth >= 768;
+  gsap
+    .timeline({
+      defaults: { ease: 'none', duration: 1 },
+      scrollTrigger: {
+        trigger: services,
+        start: () => (wide() ? 'top 88%' : 'top 62%'),
+        end: 'top top',
+        scrub: 0.3,
+        invalidateOnRefresh: true,
+      },
+    })
+    .fromTo(her, { y: () => shift().y }, { y: 0, ease: 'sine.inOut' }, 0)
+    .fromTo(her, { x: () => shift().x, scale: () => shift().scale }, { x: 0, scale: 1, duration: 0.7, ease: 'sine.inOut' }, 0.3)
+    .to(look, { turned: 1, duration: 0.5, ease: 'sine.inOut', onUpdate: draw }, 0.4)
+    .to('.photo__badge, .photo__note', { autoAlpha: 0, duration: 0.15 }, 0);
+  return () => {
+    stopped = true;
+    near.disconnect();
+    her.classList.remove('guide--live');
+  };
 }
 
 /** She leans in from the corner of the footer, and the question mark swings past. */
@@ -275,7 +320,7 @@ function skills(): () => void {
     track.style.transform = `translateY(${Math.round(room - end)}px)`;
     view.dataset.tint = String(active % 4);
     if (step !== shown && shown >= 0) {
-      gsap.fromTo('.skills__her', { rotation: answered ? 1.6 : -1.2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1, 0.45)', transformOrigin: '50% 100%' });
+      gsap.fromTo('.guide__her', { rotation: answered ? 1.6 : -1.2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1, 0.45)', transformOrigin: '50% 100%' });
     }
     shown = step;
   };
