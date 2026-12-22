@@ -7,83 +7,148 @@
   padding-block: var(--section);
 }
 
-.photo {
-  position: relative;
-}
-
-/* She faces left, so she sits on the right, looking towards the text */
+/* She faces left, so the card hangs on the right, looking towards the text */
 @media (min-width: 1101px), (min-width: 768px) and (orientation: landscape) {
   .about {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
   }
 
-  .photo {
+  .badge {
     order: 1;
   }
+}
 
-  .photo .photo__badge {
-    right: auto;
-    left: -44px;
-  }
+/* An ID card on a strap (src/ui/badge.ts makes it swing) */
+.badge {
+  --card: clamp(250px, min(25vw, 46svh), 420px);
+  --drop: calc(var(--section) + 40px); /* length of the strap */
+  align-self: start;
+  margin-top: calc(var(--section) * -1);
+  clip-path: inset(0 -50vw -50vh); /* the strap comes from behind the section above */
+}
+
+.badge__hang {
+  --pull: 0px;
+  position: relative;
+  width: var(--card);
+  margin-inline: auto;
+  padding-top: var(--drop);
+  transform-origin: 50% 0;
+}
+
+.badge__strap {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  width: calc(var(--card) * 0.105);
+  height: calc(var(--drop) + 80px + var(--pull));
+  margin-left: calc(var(--card) * -0.0525);
+  background: linear-gradient(90deg, #a81d59, var(--red) 22%, #e8559a 50%, var(--red) 78%, #a81d59);
+}
+
+.badge__card {
+  position: relative;
+  padding: calc(var(--card) * 0.13) calc(var(--card) * 0.07) calc(var(--card) * 0.07);
+  border-radius: calc(var(--card) * 0.08);
+  background: #fff;
+  box-shadow: 0 30px 60px -24px rgb(168 29 89 / 0.45), 0 2px 6px rgb(26 16 20 / 0.08);
+  transform: translateY(var(--pull));
+  transform-origin: 50% 0;
+}
+
+.motion .badge__card {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.motion .badge__card--held {
+  cursor: grabbing;
+}
+
+/* metal clip through the slot in the card */
+.badge__clip {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--card) * -0.07);
+  left: 50%;
+  width: calc(var(--card) * 0.15);
+  height: calc(var(--card) * 0.145);
+  margin-left: calc(var(--card) * -0.075);
+  border: calc(var(--card) * 0.018) solid #b9b2bd;
+  border-radius: calc(var(--card) * 0.03) calc(var(--card) * 0.03) 99px 99px;
+  background: linear-gradient(#d9d3dc, #d9d3dc) top / 100% 36% no-repeat;
+}
+
+.badge__name {
+  margin-top: calc(var(--card) * 0.055);
+  font-size: calc(var(--card) * 0.112);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.badge__role {
+  margin-top: calc(var(--card) * 0.022);
+  font-size: calc(var(--card) * 0.055);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.badge__role i {
+  display: block;
+  margin-top: 0.1em;
+  color: var(--red);
+  font: italic 400 1.18em/1 var(--serif);
+}
+
+.badge__facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: calc(var(--card) * 0.045);
+  padding-top: calc(var(--card) * 0.035);
+  border-top: 2px dotted #f0a9c6;
+  font-size: max(12px, calc(var(--card) * 0.041));
+}
+
+.photo {
+  position: relative;
 }
 
 .photo__arch {
   position: absolute;
   inset: 0;
-  border-radius: 50% 50% 28px 28px / 44.4% 44.4% 28px 28px;
+  border-radius: 6%;
   background: linear-gradient(170deg, #cdb4ff, #ff9dc3 52%, #ffc9ac);
 }
 
-/* Cuts the photo off at the sides and bottom of the arch, and lets the head rise above it */
+/* Cuts the photo off at the sides and bottom, and lets the head rise above */
 .photo__clip {
   position: relative;
-  aspect-ratio: 4 / 4.5;
-  clip-path: inset(-30% 0 0 round 0 0 28px 28px);
+  aspect-ratio: 1 / 1.02;
+  clip-path: inset(-30% 0 0 round 0 0 6% 6%);
 }
 
 :is(.photo, .guide) img {
   position: absolute;
   bottom: 0;
-  left: -17%;
+  left: -13%;
   width: 128%;
   max-width: none;
   height: auto;
 }
 
-.photo__badge {
-  position: absolute;
-  z-index: 3; /* above the portrait that visits from the services */
-  right: -44px;
-  bottom: 36px;
-  display: grid;
-  place-content: center;
-  padding: 0 20px;
-  width: clamp(124px, 12vw, 172px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--cream);
-  text-align: center;
-  line-height: 1.15;
-}
-
-.photo__badge b {
-  font: italic 400 clamp(3rem, 4.6vw, 4.6rem) / 0.9 var(--serif);
-}
-
-.photo__note {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  color: var(--red);
-  font: 600 1.8rem/1 var(--hand);
-  rotate: -4deg;
+/* She has left the card and is on her way to the services */
+.photo--left img {
+  visibility: hidden;
 }
 
 .about h2 {
   font-size: clamp(2.7rem, 5.6vw, 5.4rem);
 }
 
-.about p:not(.photo__note) {
+.about__text p {
   max-width: 56ch;
   margin-top: 24px;
   font-size: 1.15rem;
@@ -478,14 +543,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .photo {
-    max-width: 560px;
-    margin-right: 40px;
-  }
 
-  .photo__badge {
-    right: -30px;
-  }
 }
 
 @media (max-width: 767px) {
@@ -498,9 +556,6 @@
     scroll-padding-top: 88px;
   }
 
-  .photo {
-    margin-top: 60px;
-  }
 
   .stop {
     grid-template-columns: minmax(0, 1fr);
@@ -547,10 +602,6 @@
 
 @media (max-width: 767px) {
 
-  .photo__note {
-    top: -20px;
-    font-size: 1.6rem;
-  }
 
   .faq__mark {
     display: none;
@@ -691,26 +742,18 @@
   --round: 1;
   position: absolute;
   z-index: 1;
-  top: calc(50% - var(--d) * 0.625);
+  top: calc(50% - var(--d) * 0.52);
   left: calc(50% - var(--d) / 2);
   width: var(--d);
-  transform-origin: 0 0;
 }
 
 .guide .photo__arch {
-  top: calc(11.1% * var(--round));
-  border-radius: 50% 50% calc(5% + 45% * var(--round)) calc(5% + 45% * var(--round)) /
-    calc(44.4% + 5.6% * var(--round)) calc(44.4% + 5.6% * var(--round)) calc(4.4% + 45.6% * var(--round)) calc(4.4% + 45.6% * var(--round));
+  top: calc(2% * var(--round));
+  border-radius: calc(6% + 44% * var(--round));
 }
 
 .guide .photo__clip {
-  clip-path: inset(-30% 0 0 round 0 0 calc(5% + 45% * var(--round)) calc(5% + 45% * var(--round)) /
-    0 0 calc(4.4% + 40% * var(--round)) calc(4.4% + 40% * var(--round)));
-}
-
-/* the travelling portrait takes the place of the still one */
-.motion .photo :is(.photo__arch, .photo__clip) {
-  opacity: 0;
+  clip-path: inset(-30% 0 0 round 0 0 calc(6% + 44% * var(--round)) calc(6% + 44% * var(--round)));
 }
 
 /* With motion on, the section holds still and shows one service at a time (src/ui/motion.ts) */

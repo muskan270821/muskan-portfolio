@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { badge } from './badge';
 import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
@@ -31,7 +32,8 @@ export function startMotion(): void {
       hero(wide);
       pitch();
       ribbons('.ribbon--tools');
-      guide();
+      const removeGuide = guide();
+      const removeBadge = badge();
       const removeWheel = skills();
       const removeRail = rail(Boolean(conditions.mouse));
       const removeTrail = process(wide);
@@ -48,6 +50,8 @@ export function startMotion(): void {
         removePointer?.();
         removeTrail();
         removeWheel();
+        removeGuide();
+        removeBadge();
         removeRail();
         document.documentElement.classList.remove('motion');
       };
@@ -170,50 +174,65 @@ function ribbons(selector: string): void {
 }
 
 /**
- * One portrait for two sections. She starts beside the About text and glides down into the middle of
- * the wheel of services: the arch behind her rounds off and the services pop out from behind her.
- * She lives in the wheel, which holds still while scrolling, and is shifted up to About until then.
+ * One portrait for two sections. She starts as the photo on the ID card in About, leaves it and
+ * glides down into the middle of the wheel of services: the shape behind her rounds off and the
+ * services pop out from behind her. She lives in the wheel, which holds still while scrolling.
  */
-function guide(): void {
+function guide(): () => void {
   const her = one('.guide');
   const wheel = one('.wheel');
-  const place = one('.photo__clip', one('.photo'));
-  const services = one('#services');
+  const slot = one('.badge .photo');
+  const hang = one('.badge__hang');
+  const card = one('.badge__card');
+  const ease = gsap.parseEase('sine.inOut');
+  const trip = { done: 0 };
+  let last = -1;
 
-  const enter = { trigger: '.photo', start: 'top 75%' };
-  gsap.from('.guide .photo__arch', { clipPath: 'inset(100% 0 0 0 round 50% 50% 28px 28px / 44.4% 44.4% 28px 28px)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: enter });
-  gsap.from('.guide .photo__clip', { opacity: 0, duration: 0.3, delay: 0.45, scrollTrigger: enter });
-  gsap.from('.guide__her', { yPercent: 100, duration: 1.3, delay: 0.45, ease: 'expo.out', scrollTrigger: enter });
-  gsap.from('.photo__badge', { scale: 0, rotation: 90, duration: 0.8, delay: 0.7, ease: 'expo.out', scrollTrigger: enter });
-
-  const shift = () => {
-    const from = place.getBoundingClientRect();
-    const to = services.getBoundingClientRect();
-    return {
-      x: from.left - to.left - wheel.offsetLeft - her.offsetLeft,
-      y: from.top - to.top - wheel.offsetTop - her.offsetTop,
-      scale: from.width / her.offsetWidth,
-    };
+  /** Follows the swinging card at first, then lets go of it. */
+  const place = () => {
+    const { done } = trip;
+    const away = done > 0 && done < 1;
+    if (done === last && !away) return;
+    last = done;
+    slot.classList.toggle('photo--left', done > 0);
+    her.style.visibility = done > 0 ? 'visible' : 'hidden';
+    if (!away) {
+      her.style.transform = '';
+      return;
+    }
+    const from = slot.getBoundingClientRect();
+    const to = wheel.getBoundingClientRect();
+    const rest = 1 - ease(done);
+    const turn = (parseFloat(hang.style.rotate) || 0) + (parseFloat(card.style.rotate) || 0);
+    const x = from.left + from.width / 2 - (to.left + her.offsetLeft + her.offsetWidth / 2);
+    const y = from.top + from.height / 2 - (to.top + her.offsetTop + her.offsetHeight / 2);
+    const scale = 1 + (slot.offsetWidth / her.offsetWidth - 1) * rest;
+    her.style.transform = `translate(${x * rest}px, ${y * rest}px) rotate(${turn * rest}rad) scale(${scale})`;
   };
+
   const wide = () => innerWidth > innerHeight && innerWidth >= 768;
   gsap
     .timeline({
       defaults: { ease: 'none', duration: 1 },
       scrollTrigger: {
-        trigger: services,
-        start: () => (wide() ? 'top 88%' : 'top 62%'),
+        trigger: '#services',
+        start: () => (wide() ? 'top 80%' : 'top 62%'),
         end: 'top top',
         scrub: 0.3,
         invalidateOnRefresh: true,
       },
     })
-    .fromTo(her, { y: () => shift().y }, { y: 0, ease: 'sine.inOut' }, 0)
-    .fromTo(her, { x: () => shift().x, scale: () => shift().scale }, { x: 0, scale: 1, ease: 'sine.inOut' }, 0)
+    .fromTo(trip, { done: 0 }, { done: 1 }, 0)
     .fromTo(her, { '--round': 0 }, { '--round': 1, duration: 0.6, ease: 'sine.inOut' }, 0.3)
     // On phones the title is in her way, so it waits until she has landed.
     .fromTo('#services-title', { opacity: () => (wide() ? 1 : 0) }, { opacity: 1, duration: 0.12 }, 0.88)
-    .fromTo(wheel, { '--open': 0 }, { '--open': 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.65)
-    .to('.photo__badge, .photo__note', { autoAlpha: 0, duration: 0.15 }, 0);
+    .fromTo(wheel, { '--open': 0 }, { '--open': 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.65);
+  gsap.ticker.add(place);
+  return () => {
+    gsap.ticker.remove(place);
+    slot.classList.remove('photo--left');
+    her.removeAttribute('style');
+  };
 }
 
 /** The question mark swings past, and the answers rise one by one. */
