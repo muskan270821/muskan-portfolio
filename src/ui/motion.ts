@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import { swarm } from './swarm';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
@@ -32,7 +31,7 @@ export function startMotion(): void {
       pitch();
       ribbons('.ribbon--tools');
       photo();
-      const removeSwarm = skills(wide);
+      const removeChat = skills();
       drawings();
       finale();
       const removeFocus = projects();
@@ -48,7 +47,7 @@ export function startMotion(): void {
         removePointer?.();
         removeFocus();
         removeTrail();
-        removeSwarm();
+        removeChat();
         document.documentElement.classList.remove('motion');
       };
     },
@@ -236,26 +235,54 @@ function drawings(): void {
   });
 }
 
-/** One service at a time: its words slide in while a cloud of dots draws it. */
-function skills(wide: boolean): () => void {
+/** Scrolling plays a chat: a client asks, three dots type, and the service comes back as the reply. */
+function skills(): () => void {
   const view = one('.skills__view');
+  const track = one('.skills__track');
   const panels = all('.skill');
-  const canvas = document.createElement('canvas');
-  canvas.className = 'swarm';
-  canvas.setAttribute('aria-hidden', 'true');
-  view.append(canvas);
-  const paths = all('.mark path', view).map((path) => path.getAttribute('d')!);
-  const cloud = swarm(canvas, paths, wide ? 3000 : 1500);
-  const show = (active: number) => {
-    view.dataset.tint = String(active % 4);
+  const chat = document.createElement('div');
+  chat.className = 'chat';
+  track.before(chat);
+  chat.append(track);
+  const dots = panels.map((panel) => {
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.setAttribute('aria-hidden', 'true');
+    typing.innerHTML = '<i></i><i></i><i></i>';
+    panel.append(typing);
+    return typing;
+  });
+
+  let shown = -1;
+  /** Every service takes two steps: the question, then the answer. */
+  const show = (step: number) => {
+    const active = step >> 1;
+    const answered = step % 2 === 1;
     panels.forEach((panel, i) => {
-      panel.classList.toggle('skill--on', i === active);
       panel.classList.toggle('skill--past', i < active);
+      panel.classList.toggle('skill--asked', i <= active);
+      panel.classList.toggle('skill--answered', i < active || (i === active && answered));
     });
-    cloud.show(active);
+    const panel = panels[active];
+    const ask = one('.skill__ask', panel);
+    const askEnd = ask.offsetTop + ask.offsetHeight;
+    dots[active].style.top = `${askEnd + 12}px`;
+    const end = panel.offsetTop + (answered ? panel.offsetHeight : askEnd + 12 + dots[active].offsetHeight);
+    const room = chat.clientHeight - Math.max(20, Math.min(56, innerHeight * 0.05));
+    // Short exchanges sit a little higher than the bottom edge on tall screens.
+    track.style.transform = `translateY(${Math.round(room - end)}px)`;
+    view.dataset.tint = String(active % 4);
+    if (step !== shown && shown >= 0) {
+      gsap.fromTo('.skills__her', { rotation: answered ? 1.6 : -1.2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1, 0.45)', transformOrigin: '50% 100%' });
+    }
+    shown = step;
+  };
+  const stepAt = (progress: number) => {
+    const at = Math.min(panels.length - 0.001, progress * panels.length);
+    return Math.floor(at) * 2 + (at % 1 > 0.3 ? 1 : 0);
   };
   show(0);
-  gsap.fromTo('.skills__bar', { scaleX: 1 / panels.length }, {
+  gsap.fromTo('.skills__bar', { scaleX: 0 }, {
     scaleX: 1,
     ease: 'none',
     scrollTrigger: {
@@ -263,80 +290,77 @@ function skills(wide: boolean): () => void {
       pin: true,
       scrub: 0.4,
       start: 'top top',
-      end: () => `+=${innerHeight * 5.4}`,
+      end: () => `+=${innerHeight * 6}`,
       invalidateOnRefresh: true,
-      onUpdate: ({ progress }) => show(Math.min(panels.length - 1, Math.floor(progress * panels.length))),
+      onUpdate: ({ progress }) => {
+        const step = stepAt(progress);
+        if (step !== shown) show(step);
+      },
+      onRefresh: ({ progress }) => show(stepAt(progress)),
     },
   });
   return () => {
-    cloud.stop();
-    canvas.remove();
+    chat.replaceWith(track);
+    dots.forEach((typing) => typing.remove());
+    track.removeAttribute('style');
     delete view.dataset.tint;
-    panels.forEach((panel) => panel.classList.remove('skill--on', 'skill--past'));
+    panels.forEach((panel) => panel.classList.remove('skill--past', 'skill--asked', 'skill--answered'));
   };
 }
 
-/** Five giant names. Scrolling opens them one after another to show the website behind each. */
+/** Every website fills the screen; the next one slides up over it while the page inside scrolls. */
 function projects(): () => void {
   const list = one('.projects');
-  const items = all('.project', list).map((item) => ({ item, frame: one('.project__image', item), shot: one('img', item) }));
+  const items = all('.project', list).map((item) => ({ item, shot: one('picture', item) }));
   const last = items.length - 1;
   const ease = gsap.parseEase('power2.inOut');
+  const wipe = 0.4; // the part of each step spent changing websites
 
-  const open = (progress: number) => {
+  const show = (progress: number) => {
     const raw = progress * last;
     const base = Math.min(last - 1, Math.floor(raw));
-    // Stay open for a while before the next name takes over.
-    const at = base + ease(gsap.utils.clamp(0, 1, (raw - base - 0.3) / 0.4));
-    items.forEach(({ item, frame, shot }, i) => {
-      const amount = Math.max(0, 1 - Math.abs(i - at));
-      item.style.setProperty('--open', amount.toFixed(4));
-      item.classList.toggle('project--open', amount > 0.5);
-      if (!amount) return;
-      const spare = Math.max(0, shot.offsetHeight + 30 - frame.clientHeight);
-      const scroll = gsap.utils.clamp(0, 1, raw - i + (i ? 0.5 : 0));
-      shot.style.transform = `translateY(${-Math.min(spare, frame.clientHeight * 0.9) * scroll}px)`;
+    const at = base + ease(gsap.utils.clamp(0, 1, (raw - base - (1 - wipe) / 2) / wipe));
+    items.forEach(({ item, shot }, i) => {
+      const cover = gsap.utils.clamp(0, 1, at - i + 1);
+      item.style.transform = `translateY(${(1 - cover) * 100}%)`;
+      item.style.borderRadius = cover < 1 ? '36px 36px 0 0' : '';
+      shot.style.visibility = cover > 0 && at < i + 1 ? 'visible' : 'hidden';
+      item.classList.toggle('project--front', Math.round(at) === i);
+      const spare = Math.max(0, shot.offsetHeight - list.clientHeight);
+      const scroll = gsap.utils.clamp(0, 1, i ? (raw - i + 0.7) / 1.4 : raw / 0.7);
+      const away = gsap.utils.clamp(0, 1, at - i);
+      shot.style.opacity = String(1 - away * 0.7);
+      shot.style.transform = `translateY(${-Math.min(spare, list.clientHeight * 0.4) * scroll - away * 60}px)`;
     });
   };
   const state = { progress: 0 };
-  const roll = gsap.to(state, {
+  const film = gsap.to(state, {
     progress: 1,
     ease: 'none',
-    onUpdate: () => open(state.progress),
+    onUpdate: () => show(state.progress),
     scrollTrigger: {
       trigger: list,
       pin: true,
       scrub: 0.5,
       start: 'top top',
-      end: () => `+=${innerHeight * 4}`,
-      onRefresh: () => open(state.progress),
+      end: () => `+=${innerHeight * 4.4}`,
+      onRefresh: () => show(state.progress),
     },
   });
-  open(0);
+  show(0);
 
-  const goTo = (index: number) => {
-    const trigger = roll.scrollTrigger!;
-    scrollTo({ top: trigger.start + ((trigger.end - trigger.start) * index) / last });
-  };
-  const indexOf = (event: Event) => items.findIndex(({ item }) => item.contains(event.target as Node));
-  // A click opens a closed name; keyboard focus on its link does the same.
-  const onClick = (event: MouseEvent) => {
-    const index = indexOf(event);
-    if (index < 0 || items[index].item.classList.contains('project--open')) return;
-    event.preventDefault();
-    goTo(index);
-  };
+  // Tabbing to a website that is not on screen scrolls the film to it.
   const onFocus = (event: FocusEvent) => {
-    const index = indexOf(event);
-    if (index >= 0 && (event.target as HTMLElement).matches(':focus-visible')) requestAnimationFrame(() => goTo(index));
+    const index = items.findIndex(({ item }) => item.contains(event.target as Node));
+    if (index < 0 || items[index].item.classList.contains('project--front')) return;
+    const { start, end } = film.scrollTrigger!;
+    requestAnimationFrame(() => scrollTo({ top: start + ((end - start) * index) / last, behavior: 'instant' }));
   };
-  list.addEventListener('click', onClick);
   list.addEventListener('focusin', onFocus);
   return () => {
-    list.removeEventListener('click', onClick);
     list.removeEventListener('focusin', onFocus);
     items.forEach(({ item, shot }) => {
-      item.classList.remove('project--open');
+      item.classList.remove('project--front');
       item.removeAttribute('style');
       shot.removeAttribute('style');
     });
