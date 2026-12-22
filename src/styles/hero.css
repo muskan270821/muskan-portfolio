@@ -241,7 +241,8 @@
 .pitch {
   padding-block: clamp(140px, 24vh, 260px);
   border-radius: 0 0 48px 48px;
-  background: var(--flood);
+  /* starts on the colour the hero flood ends on */
+  background: linear-gradient(#c60c4c, #d60d47 35%, #b30d63);
   color: #fff;
 }
 

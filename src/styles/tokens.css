@@ -4,7 +4,7 @@
   --ink: #1a1014;
   --red: #d60d47;
   --red-on-ink: #ff4d78;
-  --flood: linear-gradient(115deg, #a8083f, #d60d47 45%, #b30d63);
+  --flood: linear-gradient(#a8083f, #c60c4c);
   --plum: linear-gradient(140deg, #3a0a22, #1a1014 62%);
   --rose: linear-gradient(140deg, #d60d47, #a30c5e);
   --petal: linear-gradient(140deg, #ffe0d0, #fcc6d6 70%);

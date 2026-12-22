@@ -101,11 +101,14 @@ function hero(wide: boolean): void {
     .to({}, { duration: 0.1 });
 }
 
-/** Everything in the hero arrives as the preloader curtain lifts. */
-export function heroEnter(): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 10) return;
-  gsap
-    .timeline({ defaults: { duration: 1.2, ease: 'expo.out' } })
+/**
+ * Sets the hero to its "before" state straight away, so nothing flashes when the
+ * preloader lifts, and returns the function that plays the entrance.
+ */
+export function prepareHero(): () => void {
+  if (!document.documentElement.classList.contains('loading') || location.hash) return () => undefined;
+  const entrance = gsap
+    .timeline({ paused: true, defaults: { duration: 1.2, ease: 'expo.out' } })
     .from('.hero__name', { yPercent: 70, opacity: 0 }, 0)
     .from('.hero__her', { yPercent: 45, opacity: 0, duration: 1.4 }, 0.1)
     .from('.float img, .float i', { opacity: 0, duration: 0.5 }, 0.45)
@@ -113,6 +116,7 @@ export function heroEnter(): void {
     .from('.hero__seal', { scale: 0, transformOrigin: '50% 50%', ease: 'back.out(1.6)', duration: 0.9 }, 0.7)
     .from('.hero__role, .hero__right > *', { y: 50, opacity: 0, stagger: 0.09, clearProps: 'all' }, 0.55)
     .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.5);
+  return () => entrance.play();
 }
 
 /** Mouse depth in the hero, tilting cards and buttons that lean towards the pointer. */
