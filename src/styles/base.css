@@ -9,6 +9,13 @@ html {
   background: var(--paper);
   scroll-padding-top: 90px;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgb(224 16 16 / 0.2);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 body {
@@ -42,6 +49,15 @@ em {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.03em;
+}
+
+/* Masked headline lines need room for descenders and italics */
+.ln {
+  padding: 0.1em 0.08em 0.2em 0;
+}
+
+.ln-mask {
+  margin-block: -0.1em -0.2em;
 }
 
 p {
@@ -80,7 +96,7 @@ a {
 .wrap {
   max-width: 1520px;
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
 
 .icon {
