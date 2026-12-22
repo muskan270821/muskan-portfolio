@@ -936,6 +936,199 @@
   }
 }
 
+/* With motion on, the cards stand like billboards along a road that scrolls sideways (src/ui/road.ts) */
+.motion .road {
+  --base: clamp(74px, 12svh, 120px);
+  --post: 84px;
+  position: relative;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  background: linear-gradient(#fff5f8 10%, #ffe6ee 55%, #ffdccd);
+}
+
+.motion .road::before {
+  content: '';
+  position: absolute;
+  top: 17%;
+  right: 9%;
+  width: min(38vw, 46svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ffb9d2, #ffd8c7 80%);
+}
+
+.motion .road__track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.motion .projects__title {
+  flex: none;
+  align-self: center;
+  width: min(88vw, 900px);
+  margin: 0;
+  padding: 0 var(--gutter) 16svh max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
+  box-sizing: content-box;
+}
+
+.motion .projects {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(150px, 30vw, 520px);
+  max-width: none;
+  margin: 0;
+  padding: 0 26vw 0 clamp(20px, 8vw, 140px);
+}
+
+.motion .project {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: clamp(270px, min(78vw, 66svh), 620px);
+  height: calc(max(100svh, 540px) - 104px - var(--base) - var(--post) - 5svh);
+  margin-bottom: calc(var(--base) + var(--post));
+  opacity: 0;
+  rotate: 9deg;
+  translate: 0 46%;
+  transform-origin: 50% 100%;
+  transition: opacity 0.35s, rotate 0.9s cubic-bezier(0.2, 1.5, 0.4, 1), translate 0.8s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.motion .project:nth-child(even) {
+  margin-bottom: calc(var(--base) + var(--post) + 5svh);
+}
+
+.motion .project--up {
+  opacity: 1;
+  rotate: 0deg;
+  translate: 0 0;
+}
+
+/* The two posts of the billboard */
+.motion .project::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  right: 20%;
+  left: 20%;
+  height: var(--post);
+  border: solid var(--ink);
+  border-width: 0 9px;
+}
+
+.motion .project__image {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.motion .project__text {
+  flex: none;
+  padding-top: 20px;
+}
+
+.motion .project h3 {
+  font-size: clamp(1.6rem, min(2.6vw, 4.6svh), 2.6rem);
+}
+
+.motion .project h3 + p {
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+.road svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.road__ground {
+  fill: #ffc3d7;
+}
+
+.road__tar,
+.road__line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 76;
+  stroke-linejoin: round;
+}
+
+.road__line {
+  stroke: #ffb0cd;
+  stroke-width: 5;
+  stroke-dasharray: 34 26;
+}
+
+.road__car {
+  z-index: 2;
+  width: 118px;
+  height: 58px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.road__wheel {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@media (max-height: 759px) and (min-width: 768px) {
+  .motion .road {
+    --post: 70px;
+  }
+
+  .motion .project {
+    flex-direction: row;
+    width: min(74vw, 760px);
+  }
+
+  .motion .project__text {
+    width: 42%;
+    padding: 10px 10px 8px 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .motion .road {
+    --post: 66px;
+    --base: clamp(48px, 8svh, 80px);
+  }
+
+  .motion .project__text {
+    padding: 14px 8px 6px;
+  }
+
+  .motion .project h3 {
+    margin-block: 4px 8px;
+  }
+
+  .motion .project__type {
+    font-size: 1.3rem;
+  }
+
+  .motion .project h3 + p {
+    margin-bottom: 12px;
+    line-height: 1.35;
+  }
+
+  .road__tar {
+    stroke-width: 58;
+  }
+
+  .road__car {
+    width: 92px;
+    height: 45px;
+  }
+}
+
 /* contact and footer: one short band with her in the corner */
 .contact {
   position: relative;

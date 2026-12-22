@@ -19,7 +19,7 @@ const BLINK = [45, 46, 6, 6, 46, 45, 0];
 const TOUR = [12, 17, 0, 14, 0];
 
 const FOLLOW_PER_SECOND = 22;
-const TURN_PER_SECOND = 62;
+const TURN_TIME = 300;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export async function startGaze(): Promise<void> {
@@ -61,6 +61,7 @@ export async function startGaze(): Promise<void> {
   let tour = 0;
   let blinkAt = last + 3000;
   let blinking = 0;
+  let turning: { from: number; at: number } | null = null;
   let visible = false;
   let request = 0;
 
@@ -83,15 +84,21 @@ export async function startGaze(): Promise<void> {
       goal = TOUR[tour++ % TOUR.length];
       tourAt = time + 1900;
     }
-    if (!touch && wantsTurn !== turned && time - wantedAt > 90 && time - turnedAt > 380) {
+    if (!touch && wantsTurn !== turned && time - wantedAt > 90 && time - turnedAt > 420) {
       turned = wantsTurn;
       turnedAt = time;
       settle();
     }
     if (now !== goal) {
-      const crossing = now < TURNED.from || goal < TURNED.from;
-      const step = (crossing ? TURN_PER_SECOND : FOLLOW_PER_SECOND) * seconds;
-      now = Math.abs(goal - now) <= step ? goal : now + Math.sign(goal - now) * step;
+      if (now < TURNED.from !== goal < TURNED.from && !turning) turning = { from: now, at: time };
+      if (turning) {
+        const t = Math.min(1, (time - turning.at) / TURN_TIME);
+        now = turning.from + (goal - turning.from) * (t * t * (3 - 2 * t));
+        if (t === 1) turning = null;
+      } else {
+        const step = FOLLOW_PER_SECOND * seconds;
+        now = Math.abs(goal - now) <= step ? goal : now + Math.sign(goal - now) * step;
+      }
       paint(LINE[Math.round(now)]);
     } else if (now === FRONT && time > blinkAt) {
       blinking = time;

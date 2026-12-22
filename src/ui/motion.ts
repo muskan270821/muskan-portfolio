@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { road } from './road';
 
 const all = (selector: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<HTMLElement>(selector));
@@ -32,12 +33,12 @@ export function startMotion(): void {
       ribbons('.ribbon--tools');
       photo();
       const removeChat = skills();
-      drawings();
-      finale();
-      projects(Boolean(conditions.mouse));
+      const removeRoad = road(Boolean(conditions.mouse));
       const removeTrail = process(wide);
       journey();
       numbers();
+      drawings();
+      finale();
       headlines();
       const removeDot = conditions.mouse ? dot() : undefined;
       const removePointer = conditions.mouse ? pointer() : undefined;
@@ -47,6 +48,7 @@ export function startMotion(): void {
         removePointer?.();
         removeTrail();
         removeChat();
+        removeRoad();
         document.documentElement.classList.remove('motion');
       };
     },
@@ -101,12 +103,6 @@ export function prepareHero(): () => void {
 
 /** Nearby letters lift, and drawings and buttons lean towards the cursor. */
 function pointer(): () => void {
-  const ease = { duration: 0.9, ease: 'power3' };
-  const her = one('.hero__her');
-  gsap.set(her, { transformPerspective: 1000, transformOrigin: '50% 100%' });
-  const herX = gsap.quickTo(her, 'x', ease);
-  // There is no photo of her facing left, so on that side the whole portrait turns in 3D.
-  const herTurn = gsap.quickTo(her, 'rotationY', ease);
   const haloX = gsap.quickTo('.hero__halo', 'x', { duration: 1.4, ease: 'power3' });
   const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
@@ -115,10 +111,6 @@ function pointer(): () => void {
 
   on(one('.hero__frame'), 'pointermove', (event) => {
     const x = event.clientX / innerWidth - 0.5;
-    const centre = her.offsetLeft + her.offsetWidth * 0.51;
-    const side = event.clientX < centre ? (event.clientX - centre) / centre : (event.clientX - centre) / (innerWidth - centre);
-    herX(side * (side < 0 ? 34 : 10));
-    herTurn(side * (side < 0 ? 24 : 7));
     haloX(x * -30);
     const boxes = letters.map(({ el }) => el.getBoundingClientRect());
     letters.forEach(({ lift }, i) => {
@@ -130,8 +122,6 @@ function pointer(): () => void {
   });
   on(one('.hero__frame'), 'pointerleave', () => {
     letters.forEach(({ lift }) => lift(0));
-    herX(0);
-    herTurn(0);
   });
 
   const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
@@ -321,30 +311,6 @@ function skills(): () => void {
     delete view.dataset.tint;
     panels.forEach((panel) => panel.classList.remove('skill--past', 'skill--asked', 'skill--answered'));
   };
-}
-
-/** Cards swing up into place. Touch screens have no hover, so there the page inside moves with the scroll. */
-function projects(mouse: boolean): void {
-  all('.project').forEach((card, i) => {
-    gsap.from(card, {
-      y: 150,
-      rotation: i % 2 ? 7 : -7,
-      scale: 0.86,
-      opacity: 0,
-      duration: 1.1,
-      delay: innerWidth > 1100 ? (i < 2 ? i : i - 2) * 0.12 : 0,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: card, start: 'top 92%' },
-    });
-    if (mouse) return;
-    const frame = one('.project__image', card);
-    const shot = one('img', frame);
-    gsap.to(shot, {
-      y: () => (frame.clientHeight - shot.offsetHeight) * 0.8,
-      ease: 'none',
-      scrollTrigger: { trigger: frame, start: 'top 60%', end: 'bottom 12%', scrub: 0.4, invalidateOnRefresh: true },
-    });
-  });
 }
 
 /** A wide ribbon paints itself down the page, swinging past every step. */
