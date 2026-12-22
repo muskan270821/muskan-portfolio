@@ -1,0 +1,64 @@
+/* Real text filled with a dot pattern; a solid colour is the fallback. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 32px;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.numbers dd {
+  --dot: var(--milk);
+  --cell: 6px;
+  color: var(--dot);
+  font-size: clamp(3.4rem, 8vw, 7.5rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.numbers > div:nth-child(even) dd {
+  --dot: var(--ember);
+}
+
+.numbers dt {
+  margin-top: 12px;
+  max-width: 14ch;
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .numbers dd {
+    width: fit-content;
+    color: transparent;
+    background: radial-gradient(circle, var(--dot) 60%, transparent 70%) 0 0 / var(--cell) var(--cell);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+@media (forced-colors: active) {
+  .numbers dd {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .numbers dd {
+    --cell: 5px;
+    font-size: clamp(3.3rem, 15vw, 7.5rem);
+  }
+}

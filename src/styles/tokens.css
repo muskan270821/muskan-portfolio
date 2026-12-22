@@ -1,0 +1,26 @@
+:root {
+  /* colour */
+  --roast: #140c08;
+  --cocoa: #22150e;
+  --milk: #f7ede3;
+  --latte: #c9b3a1;
+  --marigold: #ffb347;
+  --ember: #ff7a2f;
+  --clay: #8a6a55;
+  --hairline: rgb(138 106 85 / 0.45);
+  --fire: linear-gradient(115deg, var(--marigold), var(--ember));
+
+  /* space */
+  --gutter: clamp(20px, 5vw, 80px);
+  --section: clamp(88px, 11vw, 168px);
+  --measure: 60ch;
+
+  /* shape */
+  --radius: 20px;
+  --pill: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+}
