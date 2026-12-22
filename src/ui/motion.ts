@@ -34,6 +34,8 @@ export function startMotion(): void {
       if (wide) skills();
       else swipe();
       drawings();
+      scenes();
+      finale();
       ribbons('.ribbon--red');
       projects();
       process();
@@ -160,6 +162,13 @@ function pitch(): void {
       scrollTrigger: { trigger: text, start: 'top 82%', end: 'bottom 52%', scrub: 0.4 },
     },
   );
+  all('.pill', text).forEach((pill) => {
+    gsap.from(pill, {
+      width: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: pill, start: 'top 82%', end: 'top 50%', scrub: 0.5 },
+    });
+  });
 }
 
 /** Two rows of giant words sliding in opposite directions. */
@@ -198,6 +207,24 @@ function photo(): void {
     { yPercent: -10 },
     { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.photo', start: 'top bottom', end: 'bottom top', scrub: true } },
   );
+}
+
+/** The little interfaces on the service cards only play while they are on screen. */
+function scenes(): void {
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach(({ target, isIntersecting }) => target.classList.toggle('scene--play', isIntersecting)),
+    { threshold: 0.25 },
+  );
+  document.querySelectorAll('.scene').forEach((scene) => observer.observe(scene));
+}
+
+/** She slides up beside the closing message. */
+function finale(): void {
+  gsap.from('.contact__her', {
+    yPercent: 45,
+    ease: 'none',
+    scrollTrigger: { trigger: '.contact', start: 'top 80%', end: 'top top', scrub: 0.6 },
+  });
 }
 
 /** Card drawings sketch themselves in as they come on screen. */
@@ -272,6 +299,16 @@ function projects(): void {
       frame,
       { rotationY: -32, rotationX: 10, scale: 0.86 },
       { rotationY: 0, rotationX: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top top', scrub: 0.4 } },
+    );
+    gsap.fromTo(
+      one('.project__zoom', item),
+      { yPercent: 90, rotation: 14 },
+      { yPercent: -12, rotation: -5, ease: 'none', scrollTrigger: { trigger: item, start: 'top 60%', end: () => `+=${innerHeight * 1.1}`, scrub: 0.8 } },
+    );
+    gsap.fromTo(
+      one('.project__ghost', item),
+      { x: () => innerWidth * 0.35 },
+      { x: () => -innerWidth * 0.35, ease: 'none', scrollTrigger: { trigger: item, start: 'top bottom', end: () => `+=${innerHeight * 2}`, scrub: 0.6, invalidateOnRefresh: true } },
     );
     const next = items[i + 1];
     if (next) {

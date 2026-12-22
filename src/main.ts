@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/loader.css';
 import './styles/hero.css';
 import './styles/sections.css';
+import './styles/scenes.css';
 import { startGaze } from './ui/gaze';
 import { runLoader } from './ui/loader';
 import { prepareHero, startMotion } from './ui/motion';

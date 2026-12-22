@@ -1,5 +1,6 @@
 /** Slow, folded-fabric gradient drawn with one small WebGL shader. */
 const PALETTES: Record<string, number[][]> = {
+  orb: [[0xff, 0xdc, 0xea], [0xff, 0x86, 0xb8], [0xff, 0xbf, 0x9c], [0xcf, 0xb6, 0xff]],
   rose: [[0xff, 0xe6, 0xee], [0xff, 0xb8, 0xd2], [0xff, 0xd6, 0xc6], [0xff, 0xa3, 0xc5]],
 };
 
@@ -21,12 +22,35 @@ void main(){
   gl_FragColor=vec4(col+fold*.07,1.);
 }`;
 
+/** The same fabric wrapped round a glossy ball, lit from wherever the mouse is. */
+const ORB = `precision mediump float;
+uniform vec2 size,mouse;uniform float t;uniform vec3 c[4];
+void main(){
+  vec2 p=gl_FragCoord.xy/size*2.-1.;
+  float z=sqrt(max(0.,1.-dot(p,p)));
+  vec3 n=vec3(p,z);
+  vec2 q=p/(.55+z)*1.25+mouse*.35;
+  for(float i=1.;i<5.;i++){
+    q.x+=.5/i*sin(i*1.6*q.y+t*.45+i);
+    q.y+=.45/i*cos(i*1.5*q.x+t*.35+i*2.);
+  }
+  float a=.5+.5*sin(q.x*1.7+q.y);
+  float b=.5+.5*sin(q.y*2.1-q.x*.6+t*.15);
+  vec3 col=mix(mix(c[0],c[1],a),mix(c[2],c[3],a),b*.75);
+  vec3 light=normalize(vec3(-.45+mouse.x*1.2,.65+mouse.y*1.2,.75));
+  col*=.8+.28*max(dot(n,light),0.);
+  col=mix(col,vec3(1.,.97,.98),pow(1.-z,2.6)*.7);
+  float shine=max(dot(reflect(-light,n),vec3(0.,0.,1.)),0.);
+  col+=pow(shine,28.)*.5+pow(shine,5.)*.09;
+  gl_FragColor=vec4(col,1.);
+}`;
+
 export function paintSilk(canvas: HTMLCanvasElement, still: boolean): void {
   const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
   if (!gl) return;
 
   const program = gl.createProgram()!;
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, canvas.dataset.silk === 'orb' ? ORB : FRAGMENT]] as const) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);

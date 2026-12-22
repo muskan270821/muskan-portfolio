@@ -1,0 +1,297 @@
+/* Miniature interfaces on the service cards. Unanimated, each one shows its finished state. */
+.scene {
+  display: block;
+  width: 100%;
+  height: clamp(170px, 27vh, 260px);
+  margin-bottom: 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffe4ee, #ffeadd 60%, #eee4ff);
+}
+
+.skill:nth-child(3n + 2) .scene {
+  background: linear-gradient(135deg, #efe6ff, #ffe2ed 70%);
+}
+
+.skill:nth-child(3n) .scene {
+  background: linear-gradient(135deg, #fff, #ffd6e5);
+}
+
+.scene .card { fill: #fff; filter: drop-shadow(0 8px 14px rgb(160 40 95 / 0.16)); }
+.scene .ink { fill: var(--ink); }
+.scene .white { fill: #fff; }
+.scene .soft { fill: #ecd3dd; }
+.scene .blush { fill: #ffeaf1; }
+.scene .hot { fill: #ff7fb3; }
+.scene .peach { fill: #ffb491; }
+.scene .lilac { fill: #bfa2ff; }
+.scene .g-pink { fill: url(#g-pink); }
+.scene .g-peach { fill: url(#g-peach); }
+.scene .g-lilac { fill: url(#g-lilac); }
+.scene .field { fill: #fff6f9; stroke: #ffc3d8; stroke-width: 1.5; }
+.scene .field-dark { fill: #35262d; }
+.scene .slot { fill: #fff6f9; stroke: #ff7fb3; stroke-width: 2; stroke-dasharray: 7 6; }
+
+.scene :is(.tick, .wire, .lens, .bag, .plus, .cart) {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene :is(.lens, .cart) { stroke: var(--ink); }
+.scene .wire { stroke: #ff7fb3; stroke-dasharray: 6 8; }
+.scene .cursor__shape { stroke: #fff; stroke-width: 2; }
+
+.scene :is(.type, .pop, .press, .fan) {
+  transform-box: fill-box;
+  transform-origin: 50%;
+}
+
+.scene .type { transform-origin: 0 50%; }
+
+.scene .fan {
+  transform: rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+
+.motion .scene :is(.type, .pop, .press, .fan, .drag, .wire) {
+  animation: 7s var(--d, 0s) infinite both paused;
+}
+
+.motion .scene--play :is(.type, .pop, .press, .fan, .drag, .wire) {
+  animation-play-state: running;
+}
+
+.motion .scene .type { animation-name: scene-type; }
+.motion .scene .pop { animation-name: scene-pop; }
+.motion .scene .press { animation-name: scene-press; }
+.motion .scene .fan { animation-name: scene-fan; }
+.motion .scene .drag { animation-name: scene-drag; }
+.motion .scene .wire { animation-name: scene-wire; animation-timing-function: linear; }
+
+@keyframes scene-type {
+  0% { transform: scaleX(0); }
+  9%, 88% { transform: none; }
+  94%, 100% { transform: scaleX(0); }
+}
+
+@keyframes scene-pop {
+  0% { transform: scale(0); animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1); }
+  9%, 86% { transform: none; opacity: 1; }
+  92% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes scene-press {
+  0%, 15%, 25%, 100% { transform: none; }
+  19% { transform: scale(0.93); }
+}
+
+@keyframes scene-fan {
+  0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1); }
+  14%, 82% { transform: rotate(var(--r)); }
+  94%, 100% { transform: rotate(0); }
+}
+
+@keyframes scene-drag {
+  0% { transform: translate(-100px, 96px) scale(0.42); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  22%, 84% { transform: none; opacity: 1; }
+  92% { transform: none; opacity: 0; }
+  93%, 100% { transform: translate(-100px, 96px) scale(0.42); opacity: 0; }
+}
+
+@keyframes scene-wire {
+  to { stroke-dashoffset: -140; }
+}
+
+/* pictures set inside the opening statement */
+.pill {
+  display: inline-block;
+  width: 1.9em;
+  height: 0.76em;
+  overflow: clip;
+  border-radius: 1em;
+  vertical-align: -0.08em;
+  box-shadow: 0 12px 26px -12px rgb(150 30 85 / 0.5);
+}
+
+.pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.pill--me {
+  width: 1.35em;
+}
+
+.pill--me img {
+  object-position: 50% 22%;
+}
+
+/* large line drawings on the process cards */
+.step {
+  position: sticky;
+  isolation: isolate;
+}
+
+.step .art {
+  position: absolute;
+  z-index: -1;
+  right: 24%;
+  top: 50%;
+  width: min(27vw, 400px);
+  margin: 0;
+  padding: 0;
+  stroke-width: 2.4;
+  translate: 0 -50%;
+}
+
+/* project scenes: outlined name behind, close-up in front */
+.project__ghost {
+  position: absolute;
+  bottom: -0.16em;
+  left: 0;
+  width: 100%;
+  color: transparent;
+  font-size: clamp(7rem, 21vw, 24rem);
+  font-stretch: 82%;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 2px rgb(255 255 255 / 0.9);
+}
+
+.project__scene {
+  position: relative;
+  z-index: 1;
+}
+
+.project__zoom {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--gutter) * 0.45);
+  bottom: 5vh;
+  width: clamp(150px, 16vw, 270px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 6px solid #fff;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgb(120 20 65 / 0.55);
+  pointer-events: none;
+}
+
+.project__zoom img {
+  width: 215%;
+  max-width: none;
+  height: auto;
+}
+
+/* arch portrait with a soft glow */
+.photo::before {
+  inset: -7% -9% 12% 14%;
+  border: 0;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(160deg, #cfb6ff, #ff9dc3 45%, #ffc9ac);
+}
+
+.photo__clip {
+  border-radius: 999px 999px 28px 28px;
+}
+
+/* one dark scene, so the light ones have something to play against */
+.numbers {
+  margin-inline: clamp(8px, 1.4vw, 24px);
+  border-radius: 40px;
+  background:
+    radial-gradient(46vw 420px at 96% 100%, rgb(255 125 178 / 0.42), transparent),
+    radial-gradient(36vw 380px at 0 0, rgb(191 162 255 / 0.3), transparent),
+    var(--ink);
+  color: #fff;
+}
+
+.numbers dl { border-color: rgb(255 255 255 / 0.25); }
+.numbers dd { --dot: #fff; }
+.numbers dl div:nth-child(even) dd { --dot: #ff9dc3; }
+
+/* finale */
+.contact__her {
+  position: absolute;
+  z-index: -1;
+  right: -2vw;
+  bottom: 0;
+  width: min(47vw, 88svh);
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .contact h2 {
+    max-width: 58%;
+    font-size: clamp(3.1rem, min(6.6vw, 13svh), 7.4rem);
+  }
+
+  .contact .wrap > div {
+    max-width: 52%;
+  }
+
+  .contact .footer {
+    width: 48%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .contact__her {
+    display: none;
+  }
+
+  .step .art {
+    right: 20%;
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene {
+    height: 170px;
+  }
+
+  .project__ghost {
+    font-size: 34vw;
+  }
+
+  .project__zoom {
+    top: 30%;
+    right: 8px;
+    bottom: auto;
+    width: 118px;
+    border-width: 4px;
+    border-radius: 22px;
+  }
+
+  .step {
+    align-content: start;
+  }
+
+  .step .art {
+    position: static;
+    order: 1;
+    grid-column: 1 / -1;
+    width: 150px;
+    height: 80px;
+    opacity: 1;
+    translate: none;
+  }
+
+  .step p {
+    order: 2;
+  }
+
+  .numbers {
+    border-radius: 28px;
+  }
+}

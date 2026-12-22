@@ -61,7 +61,10 @@
 .hero {
   position: relative;
   overflow: clip;
-  background: var(--paper);
+  background:
+    radial-gradient(50vw 60vh at 100% 0, #ffe3d3, transparent),
+    radial-gradient(45vw 60vh at 78% 105%, #eadfff, transparent),
+    var(--paper);
 }
 
 .hero__frame {
@@ -116,8 +119,10 @@
   width: min(52vw, 92svh, 960px);
   aspect-ratio: 1;
   margin-left: calc(min(52vw, 92svh, 960px) / -2);
+  overflow: clip;
   border-radius: 50%;
   background: linear-gradient(#ffb5d0, #ffd9e6);
+  box-shadow: 0 40px 90px -30px rgb(255 110 170 / 0.55);
 }
 
 .hero__her {
