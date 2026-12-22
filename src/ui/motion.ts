@@ -33,6 +33,7 @@ export function startMotion(): void {
       photo();
       if (wide) skills();
       else swipe();
+      drawings();
       ribbons('.ribbon--red');
       projects();
       process();
@@ -42,9 +43,11 @@ export function startMotion(): void {
       headlines();
       const removeFocus = focusProjects();
       const removeDot = conditions.mouse ? dot() : undefined;
+      const removePointer = conditions.mouse ? pointer() : undefined;
 
       return () => {
         removeDot?.();
+        removePointer?.();
         removeFocus();
         document.documentElement.classList.remove('motion');
       };
@@ -54,17 +57,10 @@ export function startMotion(): void {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
-/** Portrait poster, then a laptop opens and the view flies into its screen. */
+/** The poster comes apart: windows fly past, then a flood of rose opens the next scene. */
 function hero(wide: boolean): void {
   const frame = one('.hero__frame');
-  const laptop = one('.laptop');
-  const cover = () => {
-    const screen = one('.laptop__screen');
-    return 1.12 * Math.max(frame.offsetWidth / screen.offsetWidth, frame.offsetHeight / screen.offsetHeight);
-  };
-
-  gsap.from('.hero__name', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out' });
-  gsap.from('.hero__her', { yPercent: 14, duration: 1.2, ease: 'expo.out' });
+  const floats = all('.float');
 
   gsap
     .timeline({
@@ -74,27 +70,87 @@ function hero(wide: boolean): void {
         pin: true,
         scrub: 0.6,
         start: 'top top',
-        end: () => `+=${innerHeight * (wide ? 2.6 : 1.9)}`,
+        end: () => `+=${innerHeight * (wide ? 1.7 : 1.3)}`,
         invalidateOnRefresh: true,
       },
     })
-    .to('.hero__left', { x: () => -innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0)
-    .to('.hero__right', { x: () => innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0)
-    .to('.hero__name', { scale: 1.5, duration: 1.4 }, 0)
-    .to('.hero__name', { autoAlpha: 0, duration: 0.6 }, 0.8)
-    .to('.hero__her', { scale: 1.25, y: () => frame.offsetHeight * 1.05, duration: 1.4, ease: 'power1.in' }, 0)
-    .set(laptop, { visibility: 'visible' }, 0.7)
-    .fromTo(
-      laptop,
-      { y: () => frame.offsetHeight, rotationX: -34, rotationY: -28 },
-      { y: 0, rotationX: -16, rotationY: 0, duration: 1.3, ease: 'power2.out' },
-      0.7,
+    .to(
+      floats,
+      {
+        x: (i) => (i < 2 ? -1 : 1) * innerWidth * (i % 3 ? 0.34 : 0.22),
+        y: (i) => (i % 2 ? 1 : -1) * innerHeight * 0.22,
+        z: 620,
+        rotationY: (i) => (i < 2 ? 50 : -50),
+        duration: 1.5,
+        ease: 'power1.in',
+        stagger: 0.06,
+      },
+      0,
     )
-    .fromTo('.laptop__lid', { rotationX: -88 }, { rotationX: 6, duration: 1.1, ease: 'power1.out' }, 1.1)
-    .to(laptop, { scale: cover, y: () => laptop.offsetWidth * 0.0475, rotationX: 0, duration: 1.5, ease: 'power2.in' }, 2.4)
-    .to('.laptop__lid', { rotationX: 0, duration: 1.2 }, 2.4)
-    .to('.laptop__screen', { '--white': 1, duration: 0.7 }, 3.1)
+    .to('.hero__left', { x: () => -innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0.1)
+    .to('.hero__right', { x: () => innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0.1)
+    .to('.hero__seal', { rotation: 300, transformOrigin: '50% 50%', duration: 2 }, 0)
+    .to('.hero__name', { scale: 1.35, duration: 2 }, 0)
+    .to('.hero__her', { scale: 1.3, transformOrigin: '50% 30%', duration: 2 }, 0)
+    .fromTo(
+      '.hero__flood',
+      { clipPath: 'circle(0% at 50% 100%)' },
+      { clipPath: 'circle(150% at 50% 100%)', duration: 1.3, ease: 'power1.in' },
+      0.9,
+    )
     .to({}, { duration: 0.1 });
+}
+
+/** Everything in the hero arrives as the preloader curtain lifts. */
+export function heroEnter(): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 10) return;
+  gsap
+    .timeline({ defaults: { duration: 1.2, ease: 'expo.out' } })
+    .from('.hero__name', { yPercent: 70, opacity: 0 }, 0)
+    .from('.hero__her', { yPercent: 45, opacity: 0, duration: 1.4 }, 0.1)
+    .from('.float img, .float i', { opacity: 0, duration: 0.5 }, 0.45)
+    .from('.float', { scale: 0, stagger: 0.09, ease: 'back.out(1.6)', duration: 0.9 }, 0.4)
+    .from('.hero__seal', { scale: 0, transformOrigin: '50% 50%', ease: 'back.out(1.6)', duration: 0.9 }, 0.7)
+    .from('.hero__role, .hero__right > *', { y: 50, opacity: 0, stagger: 0.09, clearProps: 'all' }, 0.55)
+    .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.5);
+}
+
+/** Mouse depth in the hero, tilting cards and buttons that lean towards the pointer. */
+function pointer(): () => void {
+  const layers = all('.floats, .hero__her').map((el, i) => ({
+    x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
+    depth: i ? 14 : -46,
+  }));
+  const scene = {
+    x: gsap.quickTo('.floats', 'rotationY', { duration: 0.9, ease: 'power3' }),
+    y: gsap.quickTo('.floats', 'rotationX', { duration: 0.9, ease: 'power3' }),
+  };
+  const stop = new AbortController();
+  const on = (el: HTMLElement, type: string, fn: (event: PointerEvent) => void) =>
+    el.addEventListener(type, fn as EventListener, { signal: stop.signal, passive: true });
+
+  on(one('.hero__frame'), 'pointermove', (event) => {
+    const x = event.clientX / innerWidth - 0.5;
+    const y = event.clientY / innerHeight - 0.5;
+    layers.forEach((layer) => layer.x(x * layer.depth));
+    scene.x(x * 16);
+    scene.y(y * -10);
+  });
+
+  const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
+    on(el, 'pointermove', (event) => {
+      const box = el.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      gsap.to(el, { ...move(x, y), duration: 0.4, overwrite: 'auto' });
+    });
+    on(el, 'pointerleave', () => {
+      gsap.to(el, { x: 0, y: 0, rotationX: 0, rotationY: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
+    });
+  };
+  all('.button').forEach((el) => lean(el, (x, y) => ({ x: x * 14, y: y * 12 })));
+  all('.skill').forEach((el) => lean(el, (x, y) => ({ rotationY: x * 9, rotationX: y * -7, transformPerspective: 900 })));
+  return () => stop.abort();
 }
 
 /** The opening statement comes into focus word by word. */
@@ -152,6 +208,25 @@ function photo(): void {
   );
 }
 
+/** Card drawings sketch themselves in as they come on screen. */
+function drawings(): void {
+  all('.art').forEach((art) => {
+    const lines = art.querySelectorAll('*');
+    lines.forEach((line) => line.setAttribute('pathLength', '1'));
+    gsap.set(lines, { strokeDasharray: '1 1.05', strokeDashoffset: 1.02 });
+    const sketch = gsap.to(lines, { strokeDashoffset: 0, duration: 1.3, stagger: 0.14, ease: 'power2.inOut', paused: true });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        sketch.play();
+        observer.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(art);
+  });
+}
+
 /** Vertical scrolling moves the cards sideways. */
 function skills(): void {
   const view = one('.skills__view');
@@ -190,7 +265,7 @@ function projects(): void {
     const frame = one('.project__image', item);
     const shot = one('img', item);
     gsap.to(shot, {
-      y: () => -Math.max(0, Math.min(shot.offsetHeight - frame.clientHeight, frame.clientHeight * 1.3)),
+      y: () => -Math.max(0, Math.min(shot.offsetHeight + 30 - frame.clientHeight, frame.clientHeight * 1.3)),
       ease: 'none',
       scrollTrigger: { trigger: item, start: 'top 40%', end: () => `+=${innerHeight * 1.2}`, scrub: 0.6, invalidateOnRefresh: true },
     });
@@ -201,6 +276,11 @@ function projects(): void {
       ease: 'expo.out',
       scrollTrigger: { trigger: item, start: 'top 45%' },
     });
+    gsap.fromTo(
+      frame,
+      { rotationY: -32, rotationX: 10, scale: 0.86 },
+      { rotationY: 0, rotationX: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top top', scrub: 0.4 } },
+    );
     const next = items[i + 1];
     if (next) {
       gsap.to(one('.project__scene', item), {

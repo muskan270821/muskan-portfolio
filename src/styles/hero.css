@@ -2,15 +2,23 @@
 .header {
   position: fixed;
   z-index: 40;
-  inset: 0 0 auto;
-  background: var(--paper);
+  inset: 14px 0 auto;
+  padding-inline: max(clamp(10px, 3vw, 48px), env(safe-area-inset-left));
+  pointer-events: none;
 }
 
 .header .wrap {
   display: flex;
   align-items: center;
   gap: 4px clamp(16px, 2.2vw, 34px);
-  min-height: 68px;
+  min-height: 66px;
+  padding-inline: 26px 11px;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 33px;
+  background: rgb(255 250 251 / 0.9);
+  box-shadow: 0 14px 40px -16px rgb(90 6 40 / 0.4);
+  backdrop-filter: blur(14px) saturate(1.5);
+  pointer-events: auto;
 }
 
 .header__name {
@@ -47,7 +55,7 @@
 }
 
 .nav a[aria-current] {
-  color: var(--red);
+  font-weight: 700;
 }
 
 .hero {
@@ -62,7 +70,6 @@
   min-height: 600px;
   max-height: 1100px;
   overflow: clip;
-  perspective: 1500px;
 }
 
 .motion .hero__frame {
@@ -71,7 +78,7 @@
 
 .hero__name {
   position: absolute;
-  inset: 17% 0 auto;
+  inset: 20% 0 auto;
   font-size: clamp(5rem, 22.6vw, 27rem);
   font-stretch: 80%;
   font-weight: 860;
@@ -82,6 +89,7 @@
 }
 
 .hero__name em {
+  color: #9c0533;
   position: absolute;
   top: -0.72em;
   left: 16vw;
@@ -100,7 +108,7 @@
   object-fit: cover;
   object-position: 50% 0;
   translate: -50% 0;
-  filter: grayscale(1) contrast(1.08);
+  filter: drop-shadow(0 24px 40px rgb(110 6 50 / 0.35));
 }
 
 .hero__left,
@@ -124,6 +132,7 @@
 
 .hero__role em {
   display: block;
+  color: #9c0533;
 }
 
 .hero__right {
@@ -143,90 +152,104 @@
   margin-top: 24px;
 }
 
-/* laptop, all CSS. The camera flies into its screen. */
-.laptop {
-  --w: min(46vw, 760px);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--w);
-  height: calc(var(--w) * 0.625);
-  margin: calc(var(--w) * -0.36) 0 0 calc(var(--w) * -0.5);
-  transform-style: preserve-3d;
-  visibility: hidden;
-}
-
-.laptop__lid,
-.laptop__base {
+/* flowing colour, painted by src/ui/silk.ts; the gradient shows if WebGL is off */
+.silk {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, #fdeff2, #ffb9d0 55%, #ffd3b8);
+}
+
+/* project windows floating in depth around the portrait */
+.floats {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
   transform-style: preserve-3d;
 }
 
-.laptop__lid {
-  padding: 2.1%;
-  border-radius: calc(var(--w) * 0.024);
-  background: #17171a;
-  box-shadow: 0 0 0 2px #a80a38;
-  transform-origin: 50% 100%;
-}
-
-.laptop__screen {
-  position: relative;
-  height: 100%;
+.float {
+  position: absolute;
+  width: clamp(110px, 14.5vw, 250px);
+  aspect-ratio: 4 / 3.1;
   overflow: hidden;
-  border-radius: calc(var(--w) * 0.008);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 30px 60px -18px rgb(110 6 50 / 0.45);
 }
 
-.laptop__screen div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2.4%;
-  padding: 2.4%;
+.float i,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding-inline: 9px;
+  background:
+    radial-gradient(circle 3px, #d60d47 95%, transparent) 9px 50% / 8px 100% no-repeat,
+    radial-gradient(circle 3px, #ff8a5c 95%, transparent) 20px 50% / 8px 100% no-repeat,
+    radial-gradient(circle 3px, #f2a3bd 95%, transparent) 31px 50% / 8px 100% no-repeat,
+    #fff;
 }
 
-.laptop__screen img {
+.float img {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: 6px;
+  height: calc(100% - 18px);
   object-fit: cover;
   object-position: 50% 0;
 }
 
-.laptop__screen::after {
-  content: '';
+.float--1 { top: 45%; left: 5%; rotate: -7deg; }
+.float--2 { top: 57%; left: 23%; width: clamp(96px, 11.5vw, 200px); rotate: 5deg; }
+.float--3 { top: 53%; right: 21%; width: clamp(96px, 12vw, 210px); rotate: -4deg; }
+.float--4 { top: 47%; right: 4%; rotate: 7deg; }
+
+.hero__seal {
+  position: absolute;
+  top: 104px;
+  right: var(--gutter);
+  width: clamp(104px, 9.6vw, 160px);
+  fill: none;
+}
+
+.hero__seal circle {
+  fill: var(--ink);
+}
+
+.hero__seal text {
+  fill: #fff;
+  font: 640 19px var(--sans);
+}
+
+.hero__seal > path {
+  stroke: #ff9a6e;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero__flood {
   position: absolute;
   inset: 0;
-  background: var(--paper);
-  opacity: var(--white, 0);
-}
-
-.laptop__base {
-  border-radius: 0 0 calc(var(--w) * 0.03) calc(var(--w) * 0.03);
-  background:
-    radial-gradient(closest-side, #a00935 98%, transparent) 50% 92% / 32% 24% no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 0.4%, #2b2b30 0.4% 6.2%, transparent 6.2% 6.66%) 50% 14% / 90% 48% no-repeat,
-    linear-gradient(#d60d47, #b80b3d);
-  transform: translateY(100%) rotateX(90deg);
-  transform-origin: 50% 0;
-}
-
-.laptop__base::before {
-  content: '';
-  position: absolute;
-  inset: 7% 5% 47%;
-  border-radius: 6px;
-  background: repeating-linear-gradient(#17171a 0 3%, transparent 3% 20%);
+  background: var(--flood);
+  clip-path: circle(0 at 50% 100%);
 }
 
 /* opening statement */
 .pitch {
-  padding-block: clamp(120px, 20vh, 240px) var(--section);
+  padding-block: clamp(140px, 24vh, 260px);
+  border-radius: 0 0 48px 48px;
+  background: var(--flood);
+  color: #fff;
+}
+
+.pitch em {
+  color: #ffc4d3;
 }
 
 .pitch p {
-  max-width: 20em;
   font-size: clamp(2.3rem, 6vw, 5.9rem);
   font-stretch: 88%;
   font-weight: 740;
@@ -286,13 +309,14 @@
 @media (max-width: 767px) {
   .header .wrap {
     flex-wrap: wrap;
-    padding-block: 8px 0;
+    padding: 8px 10px 0 18px;
   }
 
   .nav {
     order: 3;
     justify-content: space-between;
     width: 100%;
+    padding-right: 8px;
   }
 
   .hero__frame {
@@ -301,11 +325,12 @@
   }
 
   .hero__name {
-    top: 160px;
+    top: 172px;
     font-size: 25vw;
   }
 
   .hero__name em {
+  color: #9c0533;
     top: -0.95em;
     left: 12vw;
     font-size: 0.32em;
@@ -313,7 +338,8 @@
 
   .hero__her {
     bottom: 196px;
-    height: calc(100% - 196px - 212px);
+    height: calc(100% - 196px - 224px);
+    filter: none;
     -webkit-mask: linear-gradient(#000 82%, transparent);
     mask: linear-gradient(#000 82%, transparent);
   }
@@ -346,7 +372,15 @@
     padding-inline: 12px;
   }
 
-  .laptop {
-    --w: 82vw;
+  .hero__seal {
+    top: auto;
+    right: 14px;
+    bottom: 176px;
+    width: 92px;
   }
+
+  .float--1 { top: 38%; left: -5%; }
+  .float--2 { top: 55%; left: 3%; }
+  .float--3 { top: 34%; right: -6%; }
+  .float--4 { top: 52%; right: -4%; }
 }

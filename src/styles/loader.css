@@ -1,0 +1,83 @@
+/* Shown only while <html> has .loading, which is never set for reduced motion or without JS */
+.loader {
+  display: none;
+}
+
+.loading {
+  overflow: hidden;
+}
+
+.loading .loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  /* Safety net: if the script never arrives, the page still opens */
+  animation: loader-timeout 0s 7s forwards;
+}
+
+@keyframes loader-timeout {
+  to {
+    visibility: hidden;
+  }
+}
+
+.loader__cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.loader__cols i {
+  margin-right: -1px;
+  background: linear-gradient(#4a0a2a, #1a0a12 70%);
+}
+
+.loader__name {
+  position: relative;
+  font-size: clamp(4.6rem, 19vw, 21rem);
+  font-stretch: 80%;
+  font-weight: 860;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.loader__name span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 196 211 / 0.65);
+}
+
+.loader__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #ff4d78, #ff9a6e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(100% -5% 0 -5%);
+}
+
+.loader__word,
+.loader__count {
+  position: absolute;
+  bottom: clamp(24px, 5vw, 60px);
+}
+
+.loader__word {
+  left: var(--gutter);
+  font: italic 400 clamp(1.8rem, 3.4vw, 3.2rem) / 1 var(--serif);
+  color: #ffc4d3;
+}
+
+.loader__count {
+  right: var(--gutter);
+  font-size: clamp(3.4rem, 9vw, 9rem);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+}

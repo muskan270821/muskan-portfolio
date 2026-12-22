@@ -7,7 +7,7 @@
 
 html {
   background: var(--paper);
-  scroll-padding-top: 90px;
+  scroll-padding-top: 96px;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgb(214 13 71 / 0.2);
 }
@@ -20,7 +20,10 @@ html {
 
 body {
   overflow-x: clip;
-  background: var(--paper);
+  background:
+    radial-gradient(46vw 620px at 92% 14%, rgb(255 150 110 / 0.3), transparent) 0 0 / 100% 2400px,
+    radial-gradient(52vw 760px at 4% 62%, rgb(240 60 140 / 0.2), transparent) 0 0 / 100% 2400px,
+    var(--paper);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--sans);
 }

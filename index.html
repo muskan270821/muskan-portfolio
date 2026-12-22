@@ -18,9 +18,18 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Muskan Jindal, WordPress Developer" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('loading');
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div class="loader" aria-hidden="true">
+      <div class="loader__cols"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="loader__name"><span>Muskan</span><span class="loader__fill">Muskan</span></p>
+      <p class="loader__word">WordPress</p>
+      <p class="loader__count">0</p>
+    </div>
     <svg class="visually-hidden" aria-hidden="true">
       <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></symbol>
@@ -45,8 +54,16 @@
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero__frame">
+          <canvas class="silk" data-silk="blush" aria-hidden="true"></canvas>
           <h1 class="hero__name" id="hero-title"><em>Hey, I’m</em> <span translate="no">Muskan</span></h1>
+          <div class="floats" aria-hidden="true"><div class="float float--1"><i></i><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--2"><i></i><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--3"><i></i><img src="/src/assets/projects/gravity-trampoline-park.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--4"><i></i><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="1032" decoding="async" /></div></div>
           <img class="hero__her" src="/src/assets/portrait-cutout.webp" alt="Muskan Jindal smiling, with long dark hair and folded hands" width="980" height="1706" fetchpriority="high" />
+          <svg class="hero__seal" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ring" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0" /></defs>
+            <circle cx="100" cy="100" r="98" />
+            <text><textPath href="#ring" textLength="470">OPEN TO FREELANCE, AGENCY AND JOB OFFERS ✦ </textPath></text>
+            <path d="M78 122 122 78M86 78h36v36" />
+          </svg>
           <div class="hero__left"><p class="hero__role">WordPress <em>Developer</em></p></div>
           <div class="hero__right">
             <p>I turn Figma and PSD designs into WordPress sites, and look after them from first call to launch and beyond.</p>
@@ -55,15 +72,12 @@
               <a class="button" href="#work">View my work</a>
             </div>
           </div>
-          <div class="laptop" aria-hidden="true">
-            <div class="laptop__base"></div>
-            <div class="laptop__lid"><div class="laptop__screen"><div><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="1200" loading="lazy" decoding="async" /><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1200" loading="lazy" decoding="async" /><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="1200" loading="lazy" decoding="async" /></div></div></div>
-          </div>
+          <div class="hero__flood" aria-hidden="true"></div>
         </div>
       </section>
 
-      <section class="pitch wrap" aria-label="Introduction">
-        <p>I build WordPress websites, and I look after the people <em>they’re built for.</em></p>
+      <section class="pitch" aria-label="Introduction">
+        <p class="wrap">I build WordPress websites, and I look after the people <em>they’re built for.</em></p>
       </section>
 
       <div class="ribbon " aria-hidden="true"><p><span>WordPress</span><i></i><s>Elementor</s><i></i><span>WooCommerce</span><i></i><s>Gutenberg</s><i></i><span>Figma</span><i></i><s>Divi</s><i></i><span>WPBakery</span><i></i><s>Avada</s><i></i><span>WordPress</span><i></i><s>Elementor</s><i></i><span>WooCommerce</span><i></i><s>Gutenberg</s><i></i><span>Figma</span><i></i><s>Divi</s><i></i><span>WPBakery</span><i></i><s>Avada</s><i></i></p><p><s>WordPress</s><i></i><span>Elementor</span><i></i><s>WooCommerce</s><i></i><span>Gutenberg</span><i></i><s>Figma</s><i></i><span>Divi</span><i></i><s>WPBakery</s><i></i><span>Avada</span><i></i><s>WordPress</s><i></i><span>Elementor</span><i></i><s>WooCommerce</s><i></i><span>Gutenberg</span><i></i><s>Figma</s><i></i><span>Divi</span><i></i><s>WPBakery</s><i></i><span>Avada</span><i></i></p></div>
@@ -87,14 +101,14 @@
         <div class="skills__view">
           <h2 class="wrap" id="services-title">Things I do <em>well.</em></h2>
           <ul class="skills__track">
-            <li class="skill"><h3>WordPress development</h3><p>Responsive sites from Figma or PSD designs and client requirements: built, customised and maintained.</p><ul class="chips"><li>Gutenberg</li><li>WooCommerce</li><li>Custom page templates</li><li>Custom post types (Pods)</li><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>jQuery</li><li>Bootstrap</li><li>Basic PHP</li></ul></li>
-            <li class="skill"><h3>Page builder sites</h3><p>Elementor, WPBakery, Divi, Avada and more, built so clients can keep editing their own content after handover.</p><ul class="chips"><li>Elementor</li><li>WPBakery</li><li>Divi</li><li>Avada</li><li>Greenshift</li><li>Webflow</li><li>BoldGrid</li></ul></li>
-            <li class="skill"><h3>Customer success &amp; project management</h3><p>I look after clients from first call to long after launch.</p><ul class="chips"><li>Requirement analysis</li><li>Client calls</li><li>Task coordination</li><li>Progress reporting</li><li>Documentation &amp; handoff</li></ul></li>
-            <li class="skill"><h3>AI-assisted building</h3><p>Websites built with AI tools in the workflow, to get from brief to working site faster, reviewed by hand.</p><ul class="chips"><li>Claude Code</li><li>Lovable</li><li>Elementor AI</li><li>Kimi</li><li>MiniMax</li></ul></li>
-            <li class="skill"><h3>Membership &amp; directory</h3><p>Ultimate Member account templates and an Elementor directory page.</p></li>
-            <li class="skill"><h3>WooCommerce</h3><p>Add-to-cart flows, subscriptions and time-slot features.</p></li>
-            <li class="skill"><h3>Registration &amp; forms</h3><p>OTP verification with SMS Alert, and Elementor forms.</p></li>
-            <li class="skill"><h3>Custom content</h3><p>Custom post types, including a Pods-based CPT.</p></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><rect x="4" y="8" width="150" height="100" rx="10"/><path d="M4 32h150M18 20h.1M30 20h.1M42 20h.1M20 50h54v42H20zM90 52h46M90 68h46M90 84h28"/><path class="hot" d="m182 46-16 14 16 14M198 46l16 14-16 14"/></svg><h3>WordPress development</h3><p>Responsive sites from Figma or PSD designs and client requirements: built, customised and maintained.</p><ul class="chips"><li>Gutenberg</li><li>WooCommerce</li><li>Custom page templates</li><li>Custom post types (Pods)</li><li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>jQuery</li><li>Bootstrap</li><li>Basic PHP</li></ul></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><rect x="4" y="60" width="64" height="48" rx="8"/><rect x="76" y="60" width="64" height="48" rx="8"/><rect x="40" y="6" width="64" height="46" rx="8"/><rect class="hot" x="148" y="26" width="64" height="48" rx="8" transform="rotate(12 180 50)"/><path class="hot" d="M168 50h24M180 38v24"/></svg><h3>Page builder sites</h3><p>Elementor, WPBakery, Divi, Avada and more, built so clients can keep editing their own content after handover.</p><ul class="chips"><li>Elementor</li><li>WPBakery</li><li>Divi</li><li>Avada</li><li>Greenshift</li><li>Webflow</li><li>BoldGrid</li></ul></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><path d="M14 8h96a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H50L30 86V68H14A10 10 0 0 1 4 58V18A10 10 0 0 1 14 8zM26 30h70M26 46h44"/><path class="hot" d="M134 40h64a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10v16l-18-16h-46a10 10 0 0 1-10-10V80M150 66l12 12 24-24"/></svg><h3>Customer success &amp; project management</h3><p>I look after clients from first call to long after launch.</p><ul class="chips"><li>Requirement analysis</li><li>Client calls</li><li>Task coordination</li><li>Progress reporting</li><li>Documentation &amp; handoff</li></ul></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><path class="hot" d="M70 8c4 32 14 42 46 48-32 6-42 16-46 48-4-32-14-42-46-48 32-6 42-16 46-48z"/><path d="M150 14c2 14 6 18 20 20-14 2-18 6-20 20-2-14-6-18-20-20 14-2 18-6 20-20zM178 62c2 14 6 18 20 20-14 2-18 6-20 20-2-14-6-18-20-20 14-2 18-6 20-20z"/></svg><h3>AI-assisted building</h3><p>Websites built with AI tools in the workflow, to get from brief to working site faster, reviewed by hand.</p><ul class="chips"><li>Claude Code</li><li>Lovable</li><li>Elementor AI</li><li>Kimi</li><li>MiniMax</li></ul></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><rect x="24" y="22" width="150" height="88" rx="10"/><circle class="hot" cx="62" cy="58" r="14"/><path class="hot" d="M40 94c4-20 40-20 44 0"/><path d="M102 50h54M102 66h54M102 82h32M42 22V6h150v76h-18"/></svg><h3>Membership &amp; directory</h3><p>Ultimate Member account templates and an Elementor directory page.</p></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><path d="M6 12h22l18 62h90l16-44H36"/><circle cx="58" cy="96" r="10"/><circle cx="124" cy="96" r="10"/><path class="hot" d="M186 20v44M164 42h44"/></svg><h3>WooCommerce</h3><p>Add-to-cart flows, subscriptions and time-slot features.</p></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><rect x="4" y="8" width="120" height="100" rx="10"/><path d="M20 30h88v18H20zM20 60h88v18H20z"/><path class="hot" d="M146 34h12v20h-12zM168 34h12v20h-12zM190 34h12v20h-12zM146 80l14 14 34-32"/></svg><h3>Registration &amp; forms</h3><p>OTP verification with SMS Alert, and Elementor forms.</p></li>
+            <li class="skill"><svg class="art" viewBox="0 0 216 114" aria-hidden="true"><path d="m108 6 88 30-88 30-88-30z"/><path d="m20 56 88 30 88-30"/><path class="hot" d="m20 78 88 30 88-30"/></svg><h3>Custom content</h3><p>Custom post types, including a Pods-based CPT.</p></li>
           </ul>
         </div>
       </section>
@@ -109,7 +123,7 @@
         <ul class="projects">
           <li class="project on-dark">
             <div class="project__scene">
-              <a class="project__image" href="https://artzone4kids.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="2460" loading="lazy" decoding="async" /></a>
+              <a class="project__image" href="https://artzone4kids.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="2460" loading="lazy" decoding="async" /></a>
               <div class="project__text">
                 <p class="project__type">Children’s art studio</p>
                 <h3 translate="no">ArtZone4Kids</h3>
@@ -120,7 +134,7 @@
           </li>
           <li class="project on-dark">
             <div class="project__scene">
-              <a class="project__image" href="https://fidosfancy.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1785" loading="lazy" decoding="async" /></a>
+              <a class="project__image" href="https://fidosfancy.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1785" loading="lazy" decoding="async" /></a>
               <div class="project__text">
                 <p class="project__type">E-commerce</p>
                 <h3 translate="no">Fido’s Fancy</h3>
@@ -131,7 +145,7 @@
           </li>
           <li class="project on-dark">
             <div class="project__scene">
-              <a class="project__image" href="https://mixedmigration.org/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="2718" loading="lazy" decoding="async" /></a>
+              <a class="project__image" href="https://mixedmigration.org/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="2718" loading="lazy" decoding="async" /></a>
               <div class="project__text">
                 <p class="project__type">Research &amp; publishing</p>
                 <h3 translate="no">Mixed Migration Centre</h3>
@@ -142,7 +156,7 @@
           </li>
           <li class="project on-dark">
             <div class="project__scene">
-              <a class="project__image" href="https://gravitykokomo.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/src/assets/projects/gravity-trampoline-park.webp" alt="" width="900" height="2400" loading="lazy" decoding="async" /></a>
+              <a class="project__image" href="https://gravitykokomo.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/gravity-trampoline-park.webp" alt="" width="900" height="2400" loading="lazy" decoding="async" /></a>
               <div class="project__text">
                 <p class="project__type">Entertainment</p>
                 <h3 translate="no">Gravity Trampoline Park</h3>
@@ -153,7 +167,7 @@
           </li>
           <li class="project on-dark">
             <div class="project__scene">
-              <a class="project__image" href="https://mybluetonguegallery.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/src/assets/projects/bluetongue-gallery.webp" alt="" width="900" height="1032" loading="lazy" decoding="async" /></a>
+              <a class="project__image" href="https://mybluetonguegallery.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/bluetongue-gallery.webp" alt="" width="900" height="1032" loading="lazy" decoding="async" /></a>
               <div class="project__text">
                 <p class="project__type">Art gallery</p>
                 <h3 translate="no">Bluetongue Gallery</h3>
@@ -228,6 +242,7 @@
       <div class="ribbon " aria-hidden="true"><p><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i></p><p><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i></p></div>
 
       <section class="contact on-dark" id="contact" aria-labelledby="contact-title">
+        <canvas class="silk" data-silk="rose" aria-hidden="true"></canvas>
         <div class="wrap">
           <h2 id="contact-title">Your next WordPress site starts with one <em>short message.</em></h2>
           <div>
