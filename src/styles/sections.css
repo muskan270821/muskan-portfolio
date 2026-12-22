@@ -941,9 +941,10 @@
 
 /* With motion on, the cards sit along a curved timeline that scrolls sideways (src/ui/timeline.ts) */
 .motion .rail {
-  --step: 6svh;
-  --rail: calc(158px + 7.4svh);
-  --below: 7.4svh;
+  --cord: 34px;
+  --step: 4svh;
+  --rail: calc(186px + 7.4svh);
+  --below: 3.4svh;
   position: relative;
   height: 100svh;
   min-height: 560px;
@@ -1038,6 +1039,7 @@
   rotate: calc(var(--tilt) + var(--lean));
   translate: 0 18%;
   scale: 0.92;
+  transform-origin: 50% calc(-1 * var(--cord));
   transition: opacity 0.35s, translate 0.8s cubic-bezier(0.2, 1.4, 0.4, 1), scale 0.8s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.5s;
 }
 
@@ -1133,9 +1135,10 @@
 
 @media (max-width: 767px) {
   .motion .rail {
-    --step: 4svh;
-    --rail: 204px;
-    --below: 6svh;
+    --cord: 28px;
+    --step: 3svh;
+    --rail: 226px;
+    --below: 3svh;
   }
 
   .motion .projects__title p {
@@ -1186,12 +1189,24 @@
   }
 
   .motion .rail {
-    --rail: 172px;
+    --rail: 208px;
+    --cord: 24px;
   }
 
   .motion .project .art {
     width: 58px;
   }
+}
+
+/* The cord each card hangs by */
+.motion .project::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: var(--cord);
+  background: var(--red);
 }
 
 /* contact and footer: one short band with her in the corner */

@@ -34,26 +34,27 @@ export function rail(mouse: boolean): () => void {
   let drawn: { x: number; length: number }[] = []; // how much line lies left of each x
   let spots: { left: number; width: number }[] = [];
 
-  /** The line sweeps below the first card, above the second, below the third and so on. */
+  /** The line runs level over every card, which hangs from its dot, and swings up through each gap. */
   const build = () => {
     const wide = track.offsetWidth;
-    const room = Math.min(28, (cards[1].offsetTop - cards[0].offsetTop) * 0.52);
+    const room = parseFloat(getComputedStyle(view).getPropertyValue('--cord'));
     spots = cards.map((card) => ({ left: card.offsetLeft, width: card.offsetWidth }));
-    const turns = cards.map((card, i) => ({
-      x: spots[i].left + spots[i].width / 2,
-      y: i % 2 ? card.offsetTop - room : card.offsetTop + card.offsetHeight + room,
-    }));
+    const turns = cards.map((card, i) => ({ x: spots[i].left + spots[i].width / 2, y: card.offsetTop - room }));
     dots.forEach((dot, i) => (dot.style.translate = `${turns[i].x}px ${turns[i].y}px`));
-    // Level along each card, then one full bend through the gap to the next.
+    // Level over each card, then a deep bend that dips between it and the next.
     const flat = spots[0].width * 0.36;
     const gap = turns[1].x - turns[0].x;
+    const dip = view.clientHeight * 0.34;
     const last = turns[turns.length - 1];
     const points = [
-      { x: turns[0].x - gap + flat, y: turns[1].y },
-      ...turns.flatMap(({ x, y }) => [{ x: x - flat, y }, { x: x + flat, y }]),
-      { x: last.x + gap - flat, y: turns[1].y },
-      { x: Math.max(last.x + gap, wide + 100), y: turns[1].y },
+      { x: turns[0].x - gap, y: turns[0].y },
+      { x: turns[0].x - gap / 2, y: turns[1].y + dip },
     ];
+    turns.forEach(({ x, y }, i) => {
+      const next = turns[i + 1] ?? turns[i - 1];
+      points.push({ x: x - flat, y }, { x: x + flat, y }, { x: x + gap / 2, y: Math.max(y, next.y) + dip });
+    });
+    points.push({ x: Math.max(last.x + gap, wide + 100), y: last.y });
     let d = '';
     let i = 1;
     let length = 0;
@@ -81,7 +82,7 @@ export function rail(mouse: boolean): () => void {
   const lean = (_time: number, delta: number) => {
     const t = Math.min(delta, 40) / 1000;
     speed += (-70 * angle - 4.2 * speed) * t;
-    angle = clamp(-4, 4, angle + speed * t);
+    angle = clamp(-6, 6, angle + speed * t);
     if (Math.abs(angle) < 0.02 && Math.abs(speed) < 0.05) {
       angle = speed = 0;
       gsap.ticker.remove(lean);
@@ -94,7 +95,7 @@ export function rail(mouse: boolean): () => void {
     offset += moved;
     track.style.transform = `translate3d(${-offset}px,0,0)`;
     if (Math.abs(moved) > 0.5) {
-      speed = clamp(-60, 60, speed + clamp(-40, 40, moved) * 0.12);
+      speed = clamp(-60, 60, speed + clamp(-40, 40, moved) * 0.16);
       gsap.ticker.add(lean);
     }
     // The filled part starts at the middle of the screen and leaves it at the end.

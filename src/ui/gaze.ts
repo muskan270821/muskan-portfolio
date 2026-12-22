@@ -1,25 +1,20 @@
 /**
- * The hero portrait turns its face towards the visitor's cursor.
+ * The hero portrait turns its head towards the visitor's cursor: left, front or right. The body and
+ * the laptop stay still, and the eyes always travel with the head.
  *
- * `hero-looks.webp` holds the face from facing front to turned right. The eyes never move on their
- * own: they always travel with the head. The first part of the turn is one quick pass that never
- * stops part-way; after that the face keeps following the cursor further to the right.
+ * `hero-looks.webp` holds the frames in order, from furthest left to furthest right.
  */
 const COLUMNS = 8;
-/** The edge of each cell is left out: its half-transparent pixels would show as a line. */
-const CELL = { x: 204, width: 584, height: 496, gap: 4, trim: 5 };
-
-const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-const LINE = [0, 8, ...run(11, 20), 2, ...run(21, 24), 3];
-/** Positions on LINE where the face may rest: front, or anywhere from turned to turned furthest. */
-const FRONT = 0;
-const TURNED = { from: 12, to: 17 };
-const BLINK = [45, 46, 6, 6, 46, 45, 0];
+const CELL = { width: 720, height: 625, gap: 4 };
+/** Frames where the head may rest. The ones in between are only passed through. */
+const LEFT = { near: 4, far: 0 };
+const FRONT = 20;
+const RIGHT = { near: 29, far: 31 };
 /** Without a mouse she looks around by herself. */
-const TOUR = [12, 17, 0, 14, 0];
+const TOUR = [RIGHT.far, FRONT, LEFT.far, FRONT];
 
-const FOLLOW_PER_SECOND = 22;
-const TURN_TIME = 300;
+const FOLLOW_PER_SECOND = 16;
+const TURN_TIME = 420;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export async function startGaze(): Promise<void> {
@@ -39,96 +34,85 @@ export async function startGaze(): Promise<void> {
   const paint = (frame: number) => {
     if (frame === painted) return;
     painted = frame;
-    const { x, gap, trim } = CELL;
-    const width = CELL.width - trim * 2;
-    const height = CELL.height - trim;
+    const { width, height, gap } = CELL;
     const column = frame % COLUMNS;
     const row = Math.floor(frame / COLUMNS);
-    context.clearRect(x + trim, 0, width, height);
-    context.drawImage(sheet, column * (CELL.width + gap) + trim, row * (CELL.height + gap), width, height, x + trim, 0, width, height);
+    context.clearRect(0, 0, width, height);
+    context.drawImage(sheet, column * (width + gap), row * (height + gap), width, height, 0, 0, width, height);
   };
 
   const touch = matchMedia('(hover: none)').matches;
-  let now = 0;
-  let goal = FRONT; // where the face wants to be
-  let turned = false;
-  let wantsTurn = false;
+  let now = FRONT;
+  let goal = FRONT; // the frame she wants to be on
+  let side = 0; // -1 left, 0 front, 1 right
+  let wanted = 0;
   let wantedAt = 0;
-  let turnedAt = 0;
   let aim = 0; // how far right of her face the cursor is, as a share of the window
   let last = performance.now();
   let tourAt = last + 1800;
   let tour = 0;
-  let blinkAt = last + 3000;
-  let blinking = 0;
-  let turning: { from: number; at: number } | null = null;
+  let turning: { from: number; to: number; at: number; time: number } | null = null;
   let visible = false;
   let request = 0;
 
   const settle = () => {
-    const spot = turned ? TURNED.from + clamp((aim - 0.3) / 0.3, 0, 1) * (TURNED.to - TURNED.from) : FRONT;
-    // A small dead zone, so the face holds still when the hand only trembles.
-    if (Math.abs(spot - goal) > 0.6) goal = Math.round(spot);
+    let spot = FRONT;
+    if (side < 0) spot = LEFT.near + clamp((-aim - 0.08) / 0.12, 0, 1) * (LEFT.far - LEFT.near);
+    if (side > 0) spot = RIGHT.near + clamp((aim - 0.2) / 0.3, 0, 1) * (RIGHT.far - RIGHT.near);
+    // A small dead zone, so the head holds still when the hand only trembles.
+    if (side === 0 || Math.abs(spot - goal) > 0.6) goal = Math.round(spot);
+  };
+  const turn = (time: number) => {
+    turning = { from: now, to: goal, at: time, time: TURN_TIME * (Math.abs(goal - now) > FRONT + 4 ? 1.4 : 1) };
   };
 
   const loop = (time: number) => {
     request = requestAnimationFrame(loop);
     const seconds = Math.min(0.05, (time - last) / 1000);
     last = time;
-    if (blinking) {
-      const index = Math.floor((time - blinking) / 32);
-      if (index < BLINK.length) return paint(BLINK[index]);
-      blinking = 0;
-    }
     if (touch && time > tourAt) {
       goal = TOUR[tour++ % TOUR.length];
-      tourAt = time + 1900;
+      tourAt = time + 2000;
+      turn(time);
     }
-    if (!touch && wantsTurn !== turned && time - wantedAt > 90 && time - turnedAt > 420) {
-      turned = wantsTurn;
-      turnedAt = time;
+    if (!touch && !turning && wanted !== side && time - wantedAt > 70) {
+      side = wanted;
       settle();
+      turn(time);
     }
-    if (now !== goal) {
-      if (now < TURNED.from !== goal < TURNED.from && !turning) turning = { from: now, at: time };
-      if (turning) {
-        const t = Math.min(1, (time - turning.at) / TURN_TIME);
-        now = turning.from + (goal - turning.from) * (t * t * (3 - 2 * t));
-        if (t === 1) turning = null;
-      } else {
-        const step = FOLLOW_PER_SECOND * seconds;
-        now = Math.abs(goal - now) <= step ? goal : now + Math.sign(goal - now) * step;
-      }
-      paint(LINE[Math.round(now)]);
-    } else if (now === FRONT && time > blinkAt) {
-      blinking = time;
-      blinkAt = time + 3400 + Math.random() * 2600;
+    if (turning) {
+      // One smooth pass that always finishes, so she never rests half-way.
+      const t = Math.min(1, (time - turning.at) / turning.time);
+      now = turning.from + (turning.to - turning.from) * (t * t * (3 - 2 * t));
+      if (t === 1) turning = null;
+    } else if (now !== goal) {
+      const step = FOLLOW_PER_SECOND * seconds;
+      now = Math.abs(goal - now) <= step ? goal : now + Math.sign(goal - now) * step;
     }
+    paint(Math.round(now));
   };
 
   const look = (event: PointerEvent) => {
-    if (!visible) return;
+    if (!visible || touch) return;
     const area = box.getBoundingClientRect();
-    aim = (event.clientX - (area.left + area.width * 0.51)) / innerWidth;
-    if (touch) return;
+    aim = (event.clientX - (area.left + area.width / 2)) / innerWidth;
     // It takes more to start a turn than to keep one, so the head never dithers.
-    const turn = aim > (wantsTurn ? 0.13 : 0.2);
-    if (turn !== wantsTurn) {
-      wantsTurn = turn;
+    const next = aim > (wanted > 0 ? 0.07 : 0.11) ? 1 : aim < (wanted < 0 ? -0.035 : -0.06) ? -1 : 0;
+    if (next !== wanted) {
+      wanted = next;
       wantedAt = performance.now();
     }
-    settle();
+    if (side) settle();
   };
   const rest = () => {
-    aim = 0;
-    wantsTurn = false;
-    settle();
+    wanted = 0;
+    wantedAt = performance.now();
   };
   addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest);
 
   context.drawImage(body, 0, 0, canvas.width, canvas.height);
-  paint(0);
+  paint(FRONT);
   box.classList.add('hero__her--live');
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

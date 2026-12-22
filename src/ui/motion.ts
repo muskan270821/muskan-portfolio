@@ -74,7 +74,7 @@ function hero(wide: boolean): void {
     .to('.letters i', { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
     .to('.hero__name em', { autoAlpha: 0, duration: 0.4 }, 0)
     .to('.hero__right', { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
-    .to('.hero__her', { scale: 1.16, duration: 1.8 }, 0)
+    .to('.hero__her, .hero__halo', { scale: 1.16, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
       { clipPath: 'circle(0% at 30% 72%)' },
@@ -103,15 +103,12 @@ export function prepareHero(): () => void {
 
 /** Nearby letters lift, and drawings and buttons lean towards the cursor. */
 function pointer(): () => void {
-  const haloX = gsap.quickTo('.hero__halo', 'x', { duration: 1.4, ease: 'power3' });
   const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
   const on = (el: HTMLElement, type: string, fn: (event: PointerEvent) => void) =>
     el.addEventListener(type, fn as EventListener, { signal: stop.signal, passive: true });
 
   on(one('.hero__frame'), 'pointermove', (event) => {
-    const x = event.clientX / innerWidth - 0.5;
-    haloX(x * -30);
     const boxes = letters.map(({ el }) => el.getBoundingClientRect());
     letters.forEach(({ lift }, i) => {
       const box = boxes[i];

@@ -112,14 +112,26 @@
   line-height: 1;
 }
 
-/* Portrait that looks at the cursor; the canvas is painted by src/ui/gaze.ts */
-.hero__halo {
+/* Portrait that turns towards the cursor (src/ui/gaze.ts). She sits in the circle: its lower half
+   crops the photo and her head rises out of the top. */
+.hero__frame {
+  --d: min(48vw, 74svh, 860px); /* the circle */
+  --zoom: 1; /* width of the photo, in circles */
+  --sink: calc(var(--d) * -0.17); /* how far the photo starts above the bottom of the circle */
+  --mid: clamp(200px, 29vw, 560px);
+}
+
+.hero__halo,
+.hero__her {
   position: absolute;
-  bottom: -14svh;
-  left: calc(min(57vw, 100svh, 1080px) * 0.5 + clamp(-10px, 1.5vw, 40px));
-  width: min(52vw, 92svh, 960px);
+  bottom: calc(var(--d) * -0.27);
+  left: calc(var(--mid) - var(--d) / 2);
+  width: var(--d);
+  transform-origin: 50% 100%;
+}
+
+.hero__halo {
   aspect-ratio: 1;
-  margin-left: calc(min(52vw, 92svh, 960px) / -2);
   overflow: clip;
   border-radius: 50%;
   background: linear-gradient(#ffb5d0, #ffd9e6);
@@ -127,19 +139,19 @@
 }
 
 .hero__her {
-  position: absolute;
-  bottom: 0;
-  left: clamp(-10px, 1.5vw, 40px);
-  width: min(57vw, 100svh, 1080px);
-  aspect-ratio: 956 / 636;
+  height: calc(var(--d) * 1.4);
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--d) / 2) calc(var(--d) / 2);
 }
 
 .hero__her img,
 .hero__her canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  bottom: calc(var(--sink) * -1);
+  left: calc(50% - var(--d) * var(--zoom) * 0.505);
+  width: calc(var(--d) * var(--zoom) * 1.01);
+  max-width: none;
+  height: auto;
 }
 
 .hero__her .hero__sheet {
@@ -394,6 +406,9 @@
   .hero__frame {
     --base: 178px;
     --w: max(104vw, min(160vw, (100svh - 420px) * 1.24));
+    --d: calc(var(--w) * 0.6);
+    --zoom: 1.3;
+    --sink: calc(var(--d) * 0.19);
     height: 100svh;
     min-height: 560px;
   }
@@ -409,19 +424,10 @@
     font-size: 0.32em;
   }
 
-  .hero__halo {
-    bottom: calc(var(--base) - var(--w) * 0.02);
-    left: 50%;
-    width: calc(var(--w) * 0.66);
-    margin-left: calc(var(--w) * -0.33);
-  }
-
+  .hero__halo,
   .hero__her {
     bottom: var(--base);
-    left: calc(50% - var(--w) * 0.53);
-    width: var(--w);
-    -webkit-mask: linear-gradient(#000 84%, transparent);
-    mask: linear-gradient(#000 84%, transparent);
+    left: calc(50% - var(--d) / 2);
   }
 
   .hero__right {
