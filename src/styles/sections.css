@@ -9,13 +9,28 @@
 
 .photo {
   position: relative;
-  margin: 0 18px 0 0;
+}
+
+/* She faces left, so she sits on the right, looking towards the text */
+@media (min-width: 1101px), (min-width: 768px) and (orientation: landscape) {
+  .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+
+  .photo {
+    order: 1;
+  }
+
+  .photo .photo__badge {
+    right: auto;
+    left: -44px;
+  }
 }
 
 .photo__arch {
   position: absolute;
   inset: 0;
-  border-radius: 999px 999px 28px 28px;
+  border-radius: 50% 50% 28px 28px / 44.4% 44.4% 28px 28px;
   background: linear-gradient(170deg, #cdb4ff, #ff9dc3 52%, #ffc9ac);
 }
 
@@ -33,12 +48,6 @@
   width: 128%;
   max-width: none;
   height: auto;
-}
-
-/* Flipped, so she faces the text beside her */
-.photo img {
-  left: -11%;
-  transform: scaleX(-1);
 }
 
 .photo__badge {
@@ -582,6 +591,118 @@
   bottom: 28px;
   width: var(--w);
   transform-origin: 0 0;
+}
+
+/* In the services she sits in front of a browser window (the arch belongs to About) */
+.guide img {
+  left: -9%;
+  width: 112%;
+}
+
+.window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+}
+
+.window__bar {
+  display: flex;
+  align-items: center;
+  gap: 2%;
+  height: 9.5%;
+  padding: 0 5%;
+  background: var(--ink);
+}
+
+.window__bar i {
+  width: 3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff9dc3;
+}
+
+.window__bar i:nth-child(2) {
+  background: #ffd8c7;
+}
+
+.window__bar i:nth-child(3) {
+  background: #dfd3ff;
+}
+
+.window__bar b {
+  width: 34%;
+  height: 42%;
+  margin-left: auto;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.window__page svg {
+  position: absolute;
+  top: 17%;
+  left: 6%;
+  width: 25%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.window__page svg * {
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1.05;
+}
+
+.window__page .hot {
+  stroke: #a81d59;
+}
+
+.window__page .on {
+  opacity: 1;
+}
+
+.window__page .on * {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s 0.15s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.window__lines {
+  position: absolute;
+  top: 19%;
+  right: 5%;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  width: 17%;
+}
+
+.window__lines i {
+  width: 100%;
+  height: clamp(5px, 0.7vw, 10px);
+  border-radius: 9px;
+  background: #ffd0e0;
+  transition: width 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.window__lines i:nth-child(2),
+[data-tint='1'] .window__lines i:nth-child(1),
+[data-tint='3'] .window__lines i:nth-child(3) {
+  width: 62%;
+}
+
+.window__lines i:nth-child(3),
+[data-tint='2'] .window__lines i:nth-child(2) {
+  width: 84%;
+}
+
+[data-tint='1'] .window__lines i:nth-child(2) {
+  width: 100%;
 }
 
 /* the travelling portrait takes the place of the still one */

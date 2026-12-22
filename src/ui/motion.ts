@@ -170,9 +170,10 @@ function ribbons(selector: string): void {
 }
 
 /**
- * One portrait for two sections. She starts beside the About text, facing it, then slides down into
- * the services and flips over like a card to face the chat there. She lives in the services, which
- * hold still while scrolling, and is shifted up to About until then.
+ * One portrait for two sections. She starts beside the About text and glides down to sit beside the
+ * chat. She lives in the services, which hold still while scrolling, and is shifted up to About
+ * until then. On the way the arch behind her turns into a browser window, where a drawing changes
+ * with every service. The title waits, so it never crosses her face.
  */
 function guide(): void {
   const her = one('.guide');
@@ -180,10 +181,10 @@ function guide(): void {
   const services = one('#services');
 
   const enter = { trigger: '.photo', start: 'top 75%' };
-  gsap.from('.guide .photo__arch', { clipPath: 'inset(100% 0 0 0 round 999px 999px 28px 28px)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: enter });
+  gsap.from('.guide .photo__arch', { clipPath: 'inset(100% 0 0 0 round 50% 50% 28px 28px / 44.4% 44.4% 28px 28px)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: enter });
   gsap.from('.guide .photo__clip', { opacity: 0, duration: 0.3, delay: 0.45, scrollTrigger: enter });
   gsap.from('.guide__her', { yPercent: 100, duration: 1.3, delay: 0.45, ease: 'expo.out', scrollTrigger: enter });
-  gsap.from('.photo__badge', { scale: 0, rotation: -90, duration: 0.8, delay: 0.7, ease: 'expo.out', scrollTrigger: enter });
+  gsap.from('.photo__badge', { scale: 0, rotation: 90, duration: 0.8, delay: 0.7, ease: 'expo.out', scrollTrigger: enter });
 
   const shift = () => {
     const from = place.getBoundingClientRect();
@@ -207,8 +208,10 @@ function guide(): void {
       },
     })
     .fromTo(her, { y: () => shift().y }, { y: 0, ease: 'sine.inOut' }, 0)
-    .fromTo(her, { x: () => shift().x, scale: () => shift().scale }, { x: 0, scale: 1, duration: 0.7, ease: 'sine.inOut' }, 0.3)
-    .fromTo('.guide__card', { rotationY: -180, transformPerspective: 1600 }, { rotationY: 0, duration: 0.5, ease: 'sine.inOut' }, 0.4)
+    .fromTo(her, { x: () => shift().x, scale: () => shift().scale }, { x: 0, scale: 1, ease: 'sine.inOut' }, 0)
+    .fromTo('.window', { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 0.5, ease: 'sine.inOut' }, 0.35)
+    .fromTo('.guide__her', { scale: 1.143, transformOrigin: '50% 100%' }, { scale: 1, ease: 'sine.inOut' }, 0)
+    .fromTo('#services-title', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8)
     .to('.photo__badge, .photo__note', { autoAlpha: 0, duration: 0.15 }, 0);
 }
 
@@ -257,6 +260,7 @@ function skills(): () => void {
   chat.className = 'chat';
   track.before(chat);
   chat.append(track);
+  const icons = view.querySelectorAll('.window__page svg');
   const dots = panels.map((panel) => {
     const typing = document.createElement('div');
     typing.className = 'typing';
@@ -285,6 +289,7 @@ function skills(): () => void {
     // Short exchanges sit a little higher than the bottom edge on tall screens.
     track.style.transform = `translateY(${Math.round(room - end)}px)`;
     view.dataset.tint = String(active % 4);
+    icons.forEach((icon, i) => icon.classList.toggle('on', i === active));
     if (step !== shown && shown >= 0) {
       gsap.fromTo('.guide__her', { rotation: answered ? 1.6 : -1.2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1, 0.45)', transformOrigin: '50% 100%' });
     }
