@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { rail } from './rail';
+import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<HTMLElement>(selector));
