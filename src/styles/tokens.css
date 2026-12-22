@@ -1,12 +1,12 @@
 :root {
   /* colour */
-  --paper: #f6f5f3;
-  --ink: #121214;
-  --red: #e01010;
-  --red-on-ink: #ff3b30;
+  --paper: #fdeff2;
+  --ink: #1a1014;
+  --red: #d60d47;
+  --red-on-ink: #ff4d78;
   --grey: #5e5e64;
-  --mist: #e6e4e0;
-  --rule: rgb(18 18 20 / 0.16);
+  --mist: #fad3dc;
+  --rule: rgb(26 16 20 / 0.16);
 
   /* space */
   --gutter: clamp(20px, 5vw, 80px);

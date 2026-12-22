@@ -9,7 +9,7 @@ html {
   background: var(--paper);
   scroll-padding-top: 90px;
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgb(224 16 16 / 0.2);
+  -webkit-tap-highlight-color: rgb(214 13 71 / 0.2);
 }
 
 @media (pointer: fine) {
