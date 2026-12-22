@@ -82,141 +82,127 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 0.55em;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  font-weight: 600;
+}
+
+.chips li:not(:last-child)::after {
+  content: '/';
+  margin-left: 0.55em;
+  color: var(--red);
 }
 
 .about .chips {
   margin-top: 14px;
 }
 
-.chips li {
-  background: rgb(255 255 255 / 0.45);
-  padding: 6px 14px;
-  border: 1.5px solid currentColor;
-  border-radius: var(--pill);
-  font-size: 0.98rem;
-  font-weight: 540;
-}
-
-/* sideways skill cards */
-.skills {
-  overflow: clip;
-  padding-block: var(--section);
-}
-
-.skills__view {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.skills h2 {
-  width: 100%;
-}
-
-.motion .skills {
-  padding-block: 0;
-}
-
-.motion .skills__view {
-  min-height: 100svh;
-  padding-top: 84px;
-  padding-bottom: 28px;
-}
-
-.skills__track {
-  display: flex;
-  gap: 22px;
-  width: max-content;
-  margin-top: clamp(28px, 5vh, 60px);
-  padding-inline: max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
-}
-
-.skill {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: clip;
-  width: clamp(330px, 39vw, 600px);
-  min-height: clamp(400px, 58vh, 600px);
-  padding: clamp(24px, 2.2vw, 36px);
-  border-radius: var(--radius);
-  background: var(--petal);
-  box-shadow: 0 34px 60px -34px rgb(201 42 112 / 0.4);
-}
-
-/* soft light in the corner behind each drawing */
-.skill::before {
-  content: '';
-  position: absolute;
-  top: -120px;
-  right: -90px;
-  width: 340px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), transparent);
-}
-
-.skill > * {
-  position: relative;
-}
-
+/* line drawings, sketched in by src/ui/motion.ts */
 .art {
-  width: clamp(150px, 16vw, 236px);
-  margin-bottom: auto;
-  padding-bottom: 28px;
+  display: block;
+  width: 100%;
   overflow: visible;
-  box-sizing: content-box;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3.5;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .art .hot {
-  stroke: var(--red);
+  stroke: #a81d59;
 }
 
-.skill:nth-child(3n + 1) {
-  background: var(--cream);
+/* services: one full-screen scene each */
+.skills {
+  overflow: clip;
 }
 
-.skill:nth-child(3n + 2) {
-  background: var(--candy);
+.skills__view {
+  position: relative;
+}
+
+.skills h2 {
+  padding-block: var(--section) 24px;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 60px);
+  padding: 48px max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter)));
+  background: radial-gradient(circle at 74% 54%, #fff, #ffe3ec 62%);
+}
+
+.skill:nth-child(4n + 2) {
+  background: radial-gradient(circle at 74% 54%, #ffe6f0, #ffb9d2 70%);
+}
+
+.skill:nth-child(4n + 3) {
+  background: radial-gradient(circle at 74% 54%, #fffaf6, #ffd9c6 70%);
+}
+
+.skill:nth-child(4n) {
+  background: radial-gradient(circle at 74% 54%, #fbf8ff, #dccfff 72%);
+}
+
+.skill .scene {
+  order: 2;
 }
 
 .skill h3 {
-  font-size: clamp(2.1rem, 3vw, 3.1rem);
-}
-
-.skill:not(:has(.chips)) h3 {
-  font-size: clamp(2.6rem, 3.9vw, 4.1rem);
+  font-size: clamp(2.5rem, min(6.4vw, 11.5svh), 6.8rem);
+  line-height: 0.93;
 }
 
 .skill p {
-  max-width: 34ch;
-  margin-top: 16px;
-  font-size: 1.1rem;
-  line-height: 1.5;
+  max-width: 40ch;
+  margin-top: clamp(14px, 3svh, 28px);
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  line-height: 1.45;
 }
 
 .skill .chips {
-  padding-top: 24px;
+  max-width: 34em;
+  margin-top: clamp(12px, 2.6svh, 24px);
 }
 
-/* Without the pinned slide, the cards wrap so none are out of reach */
-@media (min-width: 768px) {
-  html:not(.motion) .skills__track {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    width: auto;
-  }
+.motion .skills__view {
+  height: 100svh;
+  min-height: 560px;
+}
 
-  html:not(.motion) .skill {
-    width: auto;
-    min-height: 340px;
-  }
+.motion .skills h2 {
+  position: absolute;
+  z-index: 3;
+  top: 102px;
+  left: 0;
+  right: 0;
+  padding-block: 0;
+  font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+}
+
+.motion .skill {
+  position: absolute;
+  inset: 0;
+  padding-block: 150px 40px;
+}
+
+.skills__bar {
+  display: none;
+}
+
+.motion .skills__bar {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 6px;
+  background: var(--red);
+  transform-origin: 0 0;
 }
 
 /* full-screen projects */
@@ -299,12 +285,9 @@
 }
 
 .project__type {
-  display: inline-block;
-  margin-bottom: 20px;
-  padding: 5px 14px;
-  border-radius: var(--pill);
-  background: #fff;
-  font-weight: 600;
+  margin-bottom: 14px;
+  color: #a81d59;
+  font: italic 400 clamp(1.5rem, 2.2vw, 2.2rem) / 1 var(--serif);
 }
 
 .project h3 {
@@ -319,64 +302,77 @@
   line-height: 1.5;
 }
 
-/* stacked process cards */
+/* process: steps along a painted ribbon */
 .process {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   padding-block: var(--section);
 }
 
-.stack {
-  margin-top: clamp(40px, 5vw, 80px);
+.process > .wrap {
+  position: static;
+}
+
+.trail {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.trail path {
+  fill: none;
+  stroke: #ffbdd5;
+  stroke-linecap: round;
+  stroke-width: clamp(70px, 13vw, 210px);
 }
 
 .step {
-  position: sticky;
-  top: calc(98px + var(--i) * 14px);
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-content: space-between;
-  gap: 24px clamp(24px, 6vw, 110px);
-  min-height: min(62vh, 520px);
-  margin-bottom: 28px;
-  padding: clamp(28px, 4vw, 64px);
-  border-radius: var(--radius);
-  background: var(--petal);
-  box-shadow: 0 -18px 50px -22px rgb(201 42 112 / 0.35);
-  transform-origin: 50% 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 8vw, 150px);
+  min-height: min(74vh, 680px);
 }
 
-.step:nth-child(3n + 1) {
-  background: var(--cream);
+.step:nth-child(even) .step__art {
+  order: 2;
 }
 
-.step:nth-child(3n + 2) {
-  background: var(--candy);
+.step__art {
+  justify-self: center;
+  width: min(30vw, 460px);
 }
 
-.step h3 {
-  font-size: clamp(2.6rem, 6.6vw, 6.4rem);
+.step__text {
+  position: relative;
 }
 
 .step__number {
-  justify-self: end;
-  color: var(--red);
-  font: italic 400 clamp(5rem, 11vw, 11rem) / 0.75 var(--serif);
+  display: block;
+  color: #a81d59;
+  font: italic 400 clamp(5rem, 12vw, 12rem) / 0.8 var(--serif);
 }
 
-.step:nth-child(3n + 2) .step__number {
-  color: var(--ink);
+.step h3 {
+  margin-top: 0.12em;
+  font-size: clamp(2.5rem, 6vw, 6.2rem);
+  line-height: 0.93;
 }
 
 .step p {
-  max-width: 36ch;
-  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
-  line-height: 1.4;
+  max-width: 34ch;
+  margin-top: 20px;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.45;
 }
 
-.step__who {
-  align-self: end;
-  justify-self: end;
+.step .step__who {
+  margin-top: 12px;
+  font-size: 1.0625rem;
   font-weight: 640;
-  text-align: right;
 }
 
 /* journey */
@@ -475,66 +471,68 @@
   max-width: 62ch;
 }
 
-/* numbers */
+/* numbers: one giant line each, on the page's only dark scene */
 .numbers {
+  overflow: clip;
   padding-block: var(--section);
   background:
-    radial-gradient(50vw 480px at 100% 100%, rgb(255 170 204 / 0.85), transparent),
-    radial-gradient(40vw 400px at 0 0, rgb(255 226 212 / 0.9), transparent),
-    #ffdbe7;
-}
-
-.numbers h2 {
-  text-transform: uppercase;
+    radial-gradient(60vw 60% at 100% 100%, rgb(255 125 178 / 0.4), transparent),
+    radial-gradient(50vw 50% at 0 0, rgb(191 162 255 / 0.28), transparent),
+    var(--ink);
+  color: #fff;
 }
 
 .numbers dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 48px 32px;
-  margin-top: clamp(48px, 6vw, 96px);
-  padding-block: 44px;
-  border-block: 1px solid var(--rule);
+  margin-top: clamp(32px, 4vw, 64px);
 }
 
-.numbers dl div {
+.numbers dl > div {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: row-reverse;
+  align-items: center;
   justify-content: flex-end;
+  gap: clamp(16px, 3vw, 56px);
+}
+
+.numbers dl > div:nth-child(even) {
+  flex-direction: row;
 }
 
 .numbers dd {
-  --dot: var(--ink);
+  --dot: #fff;
   color: var(--dot);
-  font-size: clamp(4rem, 9.8vw, 9.6rem);
-  font-stretch: 70%;
+  font-size: clamp(5.4rem, 20vw, 21rem);
+  font-stretch: 72%;
   font-weight: 880;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
   white-space: nowrap;
 }
 
-.numbers dl div:nth-child(even) dd {
-  --dot: var(--red);
+.numbers dl > div:nth-child(even) dd {
+  --dot: #ff9dc3;
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .numbers dd {
-    width: fit-content;
     color: transparent;
-    background: radial-gradient(circle, var(--dot) 60%, transparent 70%) 0 0 / 6px 6px;
+    background: radial-gradient(circle, var(--dot) 62%, transparent 72%) 0 0 / 9px 9px;
     -webkit-background-clip: text;
     background-clip: text;
   }
 }
 
 .numbers dt {
-  max-width: 13ch;
-  margin-top: 18px;
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.25;
+  max-width: 9em;
+  font-size: clamp(1.2rem, 3vw, 3rem);
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.numbers dl > div:nth-child(even) dt {
+  text-align: right;
 }
 
 /* faq */
@@ -599,7 +597,6 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-radius: 40px 40px 0 0;
   background: #ffc9dc;
 }
 
@@ -671,14 +668,6 @@
 }
 
 @media (max-width: 1023px) {
-  .numbers dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .numbers dd {
-    font-size: clamp(4.6rem, 20vw, 9.6rem);
-  }
-
   .about,
   .faq {
     grid-template-columns: minmax(0, 1fr);
@@ -695,6 +684,11 @@
 }
 
 @media (max-width: 767px) {
+  .numbers dd {
+    font-size: 25vw;
+    background-size: 5px 5px;
+  }
+
   html {
     scroll-padding-top: 130px;
   }
@@ -703,21 +697,23 @@
     margin-top: 60px;
   }
 
-  /* swipe instead of a pinned slide */
-  .skills__track {
-    width: auto;
-    padding-bottom: 12px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
+  .skill {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 18px;
   }
 
-  .skill {
-    flex: none;
-    width: 82vw;
-    min-height: 420px;
-    scroll-snap-align: start;
+  .skill .scene {
+    order: 0;
+  }
+
+  .motion .skills h2 {
+    top: 140px;
+  }
+
+  .motion .skill {
+    align-content: start;
+    padding-block: 184px 20px;
   }
 
   .stop {
@@ -750,27 +746,59 @@
   }
 
   .step {
-    top: calc(134px + var(--i) * 8px);
-    min-height: 330px;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 26px;
+    min-height: 560px;
   }
 
-  .step__who {
-    grid-column: 1 / -1;
+  .step__art {
+    order: 0 !important;
     justify-self: start;
-    text-align: left;
+    width: 52vw;
   }
 
-  .step p:not(.step__who) {
-    grid-column: 1 / -1;
+  .step:nth-child(even) .step__art {
+    justify-self: end;
   }
 
   .stop__when {
     font-size: 12.6vw;
   }
 
-  .contact {
-    border-radius: 28px 28px 0 0;
+}
+
+/* the smallest phones */
+@media (max-width: 767px) and (max-height: 700px) {
+  .motion .skill {
+    gap: 10px;
+    padding-top: 172px;
+  }
+
+  .motion .skill .scene {
+    max-height: 19svh;
+  }
+
+  .motion .skill h3 {
+    font-size: 2rem;
+  }
+
+  .motion .skill p {
+    margin-top: 8px;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .motion .skill .chips {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 359px) {
+  .contact__email {
+    font-size: 1.15rem;
   }
 }
 
@@ -787,52 +815,5 @@
   *::before,
   *::after {
     transition: none !important;
-  }
-}
-
-/* Short laptop screens: the pinned service cards must fit in one view */
-@media (min-width: 768px) and (max-height: 820px) {
-  .motion .skills__view {
-    padding-top: 92px;
-    padding-bottom: 20px;
-  }
-
-  .motion .skills h2 {
-    font-size: clamp(2.6rem, 9.5vh, 5rem);
-  }
-
-  .motion .skills__track {
-    margin-top: 18px;
-  }
-
-  .motion .skill {
-    width: clamp(400px, 44vw, 640px);
-    min-height: min(58vh, 440px);
-    padding: 24px 28px;
-  }
-
-  .motion .skill h3 {
-    font-size: 2.1rem;
-  }
-
-  .motion .skill p {
-    max-width: 48ch;
-    margin-top: 10px;
-    font-size: 1.0625rem;
-  }
-
-  .motion .skill .chips {
-    padding-top: 16px;
-  }
-
-  .motion .art {
-    width: 140px;
-    padding-bottom: 18px;
-  }
-}
-
-@media (min-width: 768px) and (max-height: 660px) {
-  .motion .art {
-    display: none;
   }
 }

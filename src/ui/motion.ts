@@ -29,16 +29,14 @@ export function startMotion(): void {
       // Pinned sections first and in page order, so later triggers measure correctly.
       hero(wide);
       pitch();
-      ribbons('.pitch + .ribbon');
+      ribbons('.ribbon--tools');
       photo();
-      if (wide) skills();
-      else swipe();
+      skills(wide);
       drawings();
-      scenes();
       finale();
       ribbons('.ribbon--red');
       projects();
-      process();
+      const removeTrail = process(wide);
       journey();
       numbers();
       ribbons('.faq + .ribbon');
@@ -51,6 +49,7 @@ export function startMotion(): void {
         removeDot?.();
         removePointer?.();
         removeFocus();
+        removeTrail();
         document.documentElement.classList.remove('motion');
       };
     },
@@ -103,13 +102,10 @@ export function prepareHero(): () => void {
   return () => entrance.play();
 }
 
-/** She turns with the cursor, nearby letters lift, and cards and buttons lean towards it. */
+/** Nearby letters lift, and drawings and buttons lean towards the cursor. */
 function pointer(): () => void {
-  gsap.set('.hero__her', { transformPerspective: 1100, transformOrigin: '50% 100%' });
   const ease = { duration: 0.9, ease: 'power3' };
   const herX = gsap.quickTo('.hero__her', 'x', ease);
-  // Her poses only look right and up; turning the whole portrait covers the left.
-  const herTurn = gsap.quickTo('.hero__her', 'rotationY', ease);
   const haloX = gsap.quickTo('.hero__halo', 'x', { duration: 1.4, ease: 'power3' });
   const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
@@ -118,15 +114,14 @@ function pointer(): () => void {
 
   on(one('.hero__frame'), 'pointermove', (event) => {
     const x = event.clientX / innerWidth - 0.5;
-    herX(x * 36);
-    herTurn(x * 14);
+    herX(x * 14);
     haloX(x * -30);
     const boxes = letters.map(({ el }) => el.getBoundingClientRect());
     letters.forEach(({ lift }, i) => {
       const box = boxes[i];
       const far = Math.abs(event.clientX - (box.left + box.width / 2)) / (innerWidth * 0.16);
       const inName = event.clientY < box.bottom + 60;
-      lift(inName ? -26 * Math.max(0, 1 - far) : 0);
+      lift(inName ? -18 * Math.max(0, 1 - far) : 0);
     });
   });
   on(one('.hero__frame'), 'pointerleave', () => letters.forEach(({ lift }) => lift(0)));
@@ -143,32 +138,29 @@ function pointer(): () => void {
     });
   };
   all('.button').forEach((el) => lean(el, (x, y) => ({ x: x * 14, y: y * 12 })));
-  all('.skill').forEach((el) => lean(el, (x, y) => ({ rotationY: x * 9, rotationX: y * -7, transformPerspective: 900 })));
+  const view = one('.skills__view');
+  on(view, 'pointermove', (event) => {
+    view.style.setProperty('--mx', `${(event.clientX / innerWidth - 0.5) * -46}px`);
+    view.style.setProperty('--my', `${(event.clientY / innerHeight - 0.5) * -34}px`);
+  });
   return () => stop.abort();
 }
 
-/** The opening statement comes into focus word by word. */
+/** The opening statement holds still while its words tumble into place. */
 function pitch(): void {
   const text = one('.pitch p');
   const { words } = SplitText.create(text, { type: 'words', aria: 'none' });
-  gsap.fromTo(
-    words,
-    { opacity: 0.12, filter: 'blur(8px)' },
-    {
-      opacity: 1,
-      filter: 'blur(0px)',
-      stagger: 0.5,
-      ease: 'none',
-      scrollTrigger: { trigger: text, start: 'top 82%', end: 'bottom 52%', scrub: 0.4 },
-    },
-  );
-  all('.pill', text).forEach((pill) => {
-    gsap.from(pill, {
-      width: 0,
-      ease: 'none',
-      scrollTrigger: { trigger: pill, start: 'top 82%', end: 'top 50%', scrub: 0.5 },
+  gsap
+    .timeline({ scrollTrigger: { trigger: '.pitch', start: 'top 55%', end: () => `+=${innerHeight * 1.25}`, scrub: 0.5, invalidateOnRefresh: true } })
+    .from(words, {
+      yPercent: (i) => 160 + (i % 3) * 90,
+      rotation: (i) => (i % 2 ? 14 : -11),
+      opacity: 0,
+      stagger: 0.12,
+      duration: 0.6,
+      ease: 'power3.out',
     });
-  });
+  ScrollTrigger.create({ trigger: '.pitch', pin: true, start: 'top top', end: () => `+=${innerHeight * 0.85}`, invalidateOnRefresh: true });
 }
 
 /** Two rows of giant words sliding in opposite directions. */
@@ -209,15 +201,6 @@ function photo(): void {
   );
 }
 
-/** The little interfaces on the service cards only play while they are on screen. */
-function scenes(): void {
-  const observer = new IntersectionObserver(
-    (entries) => entries.forEach(({ target, isIntersecting }) => target.classList.toggle('scene--play', isIntersecting)),
-    { threshold: 0.25 },
-  );
-  document.querySelectorAll('.scene').forEach((scene) => observer.observe(scene));
-}
-
 /** She slides up beside the closing message. */
 function finale(): void {
   gsap.from('.contact__her', {
@@ -231,8 +214,8 @@ function finale(): void {
 function drawings(): void {
   all('.art').forEach((art) => {
     const lines = art.querySelectorAll('*');
-    lines.forEach((line) => line.setAttribute('pathLength', '1'));
-    gsap.set(lines, { strokeDasharray: '1 1.05', strokeDashoffset: 1.02 });
+    lines.forEach((line) => line.setAttribute('pathLength', '1000'));
+    gsap.set(lines, { strokeDasharray: '1000 1050', strokeDashoffset: 1020 });
     const sketch = gsap.to(lines, { strokeDashoffset: 0, duration: 1.3, stagger: 0.14, ease: 'power2.inOut', paused: true });
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -246,21 +229,38 @@ function drawings(): void {
   });
 }
 
-/** Vertical scrolling moves the cards sideways. */
-function skills(): void {
-  const view = one('.skills__view');
-  const track = one('.skills__track');
-  const distance = () => track.scrollWidth - document.documentElement.clientWidth;
-  gsap.to(track, {
-    x: () => -distance(),
-    ease: 'none',
-    scrollTrigger: { trigger: view, pin: true, scrub: 0.6, start: 'top top', end: () => `+=${distance()}`, invalidateOnRefresh: true },
+/** One service fills the screen at a time; the next one opens like an iris over it. */
+function skills(wide: boolean): void {
+  const panels = all('.skill');
+  const drawings = panels.map((panel) => one('.scene', panel));
+  const centre = wide ? '72% 54%' : '50% 34%';
+  const film = gsap.timeline({ defaults: { ease: 'none' } });
+  panels.forEach((panel, i) => {
+    const text = Array.from(one('.skill__text', panel).children);
+    if (!i) return void film.to({}, { duration: 0.6 });
+    const before = panels[i - 1];
+    film
+      .addLabel(`s${i}`)
+      .fromTo(panel, { clipPath: `circle(0% at ${centre})` }, { clipPath: `circle(125% at ${centre})`, duration: 0.7, ease: 'power2.in' }, `s${i}`)
+      .to(one('.skill__text', before), { yPercent: -35, opacity: 0, duration: 0.45 }, `s${i}`)
+      .to(drawings[i - 1], { scale: 1.25, rotation: i % 2 ? 7 : -7, duration: 0.7 }, `s${i}`)
+      .from(drawings[i], { scale: 0.35, rotation: i % 2 ? -16 : 16, duration: 0.8, ease: 'power2.out' }, `s${i}+=0.1`)
+      .from(text, { y: 90, opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, `s${i}+=0.45`)
+      .set(before, { opacity: 0 }, `s${i}+=0.72`)
+      .to({}, { duration: 0.8 });
   });
-}
-
-/** On phones the cards are a native swipe row; make it reachable by keyboard too. */
-function swipe(): void {
-  one('.skills__track').tabIndex = 0;
+  const play = () => {
+    const now = film.time();
+    let active = 0;
+    panels.forEach((_, i) => {
+      if (i && now >= film.labels[`s${i}`] + 0.2) active = i;
+    });
+    drawings.forEach((drawing, i) => drawing.classList.toggle('scene--play', i === active));
+  };
+  film.eventCallback('onUpdate', play);
+  play();
+  gsap.fromTo('.skills__bar', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.skills__view', start: 'top top', end: () => `+=${innerHeight * 6.4}`, scrub: true } });
+  ScrollTrigger.create({ animation: film, trigger: '.skills__view', pin: true, scrub: 0.6, start: 'top top', end: () => `+=${innerHeight * 6.4}`, invalidateOnRefresh: true });
 }
 
 /** Stacked scenes overlap, so bring a scene to the front when its link gets keyboard focus. */
@@ -301,11 +301,6 @@ function projects(): void {
       { rotationY: 0, rotationX: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top top', scrub: 0.4 } },
     );
     gsap.fromTo(
-      one('.project__zoom', item),
-      { yPercent: 90, rotation: 14 },
-      { yPercent: -12, rotation: -5, ease: 'none', scrollTrigger: { trigger: item, start: 'top 60%', end: () => `+=${innerHeight * 1.1}`, scrub: 0.8 } },
-    );
-    gsap.fromTo(
       one('.project__ghost', item),
       { x: () => innerWidth * 0.35 },
       { x: () => -innerWidth * 0.35, ease: 'none', scrollTrigger: { trigger: item, start: 'top bottom', end: () => `+=${innerHeight * 2}`, scrub: 0.6, invalidateOnRefresh: true } },
@@ -322,16 +317,57 @@ function projects(): void {
   });
 }
 
-function process(): void {
-  all('.step').forEach((step, i, steps) => {
-    const next = steps[i + 1];
-    if (!next) return;
-    gsap.to(step, {
-      scale: 0.94,
-      ease: 'none',
-      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true },
+/** A wide ribbon paints itself down the page, swinging past every step. */
+function process(wide: boolean): () => void {
+  const list = one('.stack');
+  const trail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  trail.setAttribute('class', 'trail');
+  trail.setAttribute('aria-hidden', 'true');
+  path.setAttribute('pathLength', '1000'); // GSAP rounds this to whole numbers
+  trail.append(path);
+  list.before(trail);
+  const steps = all('.step', list);
+
+  const draw = () => {
+    const width = trail.clientWidth;
+    let x = width * 1.08;
+    let y = 0;
+    let d = `M${x} ${y}`;
+    steps.forEach((step, i) => {
+      const toX = width * (wide ? (i % 2 ? 0.74 : 0.26) : i % 2 ? 0.86 : 0.14);
+      const toY = list.offsetTop + step.offsetTop + step.offsetHeight / 2;
+      const bend = (toY - y) * 0.55;
+      d += `C${x} ${y + bend} ${toX} ${toY - bend} ${toX} ${toY}`;
+      x = toX;
+      y = toY;
     });
+    const end = trail.clientHeight;
+    path.setAttribute('d', `${d}C${x} ${y + (end - y) * 0.6} ${width * 0.5} ${end - 60} ${width * -0.1} ${end - 40}`);
+  };
+  draw();
+  ScrollTrigger.addEventListener('refresh', draw);
+
+  gsap.fromTo(
+    path,
+    { strokeDasharray: '1000 1000', strokeDashoffset: 1000 },
+    { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: trail, start: 'top 70%', end: 'bottom 95%', scrub: 0.5 } },
+  );
+  steps.forEach((step, i) => {
+    const side = i % 2 ? -1 : 1;
+    const scrub = { trigger: step, start: 'top 92%', end: 'center 58%', scrub: 0.5 };
+    gsap.from(one('.step__text', step), { x: side * innerWidth * (wide ? 0.22 : 0.1), opacity: 0, ease: 'power2.out', scrollTrigger: scrub });
+    gsap.from(one('.step__art', step), { rotation: side * -24, scale: 0.55, ease: 'power2.out', scrollTrigger: scrub });
+    gsap.fromTo(
+      one('.step__number', step),
+      { yPercent: 45 },
+      { yPercent: -45, ease: 'none', scrollTrigger: { trigger: step, start: 'top bottom', end: 'bottom top', scrub: true } },
+    );
   });
+  return () => {
+    ScrollTrigger.removeEventListener('refresh', draw);
+    trail.remove();
+  };
 }
 
 /** The line grows and each year fills from outline to red. */
@@ -350,37 +386,44 @@ function journey(): void {
   });
 }
 
+/** Giant figures slide in from alternate sides while they count up. */
 function numbers(): void {
-  all('.numbers dd').forEach((el, i) => {
+  all('.numbers dl > div').forEach((row, i) => {
+    const el = one('dd', row);
     const target = Number.parseInt(el.textContent ?? '0', 10);
     const count = { value: 0 };
+    gsap.from(row, {
+      x: () => (i % 2 ? 1 : -1) * innerWidth * 0.55,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: row, start: 'top bottom', end: 'top 45%', scrub: 0.5, invalidateOnRefresh: true },
+    });
     gsap.to(count, {
       value: target,
       duration: 1.6,
-      delay: i * 0.12,
       ease: 'expo.out',
       onUpdate: () => {
         el.textContent = `${Math.round(count.value)}+`;
       },
-      scrollTrigger: { trigger: '.numbers dl', start: 'top 80%' },
+      scrollTrigger: { trigger: row, start: 'top 85%' },
     });
   });
 }
 
-/** Section headlines rise out of a mask, one line at a time. */
+/** Section headlines rise out of a mask, letter by letter. */
 function headlines(): void {
   all('main h2').forEach((title) => {
     SplitText.create(title, {
-      type: 'lines',
+      type: 'lines,words,chars',
       mask: 'lines',
       linesClass: 'ln',
       aria: 'none',
       autoSplit: true,
-      onSplit: ({ lines }) =>
-        gsap.from(lines, {
-          yPercent: 105,
+      onSplit: ({ chars }) =>
+        gsap.from(chars, {
+          yPercent: 115,
+          rotation: 12,
           duration: 0.9,
-          stagger: 0.09,
+          stagger: 0.022,
           ease: 'expo.out',
           scrollTrigger: { trigger: title, start: 'top 85%' },
         }),

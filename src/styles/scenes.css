@@ -1,19 +1,12 @@
-/* Miniature interfaces on the service cards. Unanimated, each one shows its finished state. */
+/* Miniature interfaces for the services. Unanimated, each one shows its finished state. */
 .scene {
   display: block;
   width: 100%;
-  height: clamp(170px, 27vh, 260px);
-  margin-bottom: 22px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #ffe4ee, #ffeadd 60%, #eee4ff);
-}
-
-.skill:nth-child(3n + 2) .scene {
-  background: linear-gradient(135deg, #efe6ff, #ffe2ed 70%);
-}
-
-.skill:nth-child(3n) .scene {
-  background: linear-gradient(135deg, #fff, #ffd6e5);
+  height: auto;
+  max-height: 62svh;
+  overflow: visible;
+  translate: var(--mx, 0) var(--my, 0);
+  transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .scene .card { fill: #fff; filter: drop-shadow(0 8px 14px rgb(160 40 95 / 0.16)); }
@@ -105,51 +98,7 @@
   to { stroke-dashoffset: -140; }
 }
 
-/* pictures set inside the opening statement */
-.pill {
-  display: inline-block;
-  width: 1.9em;
-  height: 0.76em;
-  overflow: clip;
-  border-radius: 1em;
-  vertical-align: -0.08em;
-  box-shadow: 0 12px 26px -12px rgb(150 30 85 / 0.5);
-}
-
-.pill img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-
-.pill--me {
-  width: 1.35em;
-}
-
-.pill--me img {
-  object-position: 50% 22%;
-}
-
-/* large line drawings on the process cards */
-.step {
-  position: sticky;
-  isolation: isolate;
-}
-
-.step .art {
-  position: absolute;
-  z-index: -1;
-  right: 24%;
-  top: 50%;
-  width: min(27vw, 400px);
-  margin: 0;
-  padding: 0;
-  stroke-width: 2.4;
-  translate: 0 -50%;
-}
-
-/* project scenes: outlined name behind, close-up in front */
+/* project scenes: outlined name drifting behind */
 .project__ghost {
   position: absolute;
   bottom: -0.16em;
@@ -171,27 +120,6 @@
   z-index: 1;
 }
 
-.project__zoom {
-  position: absolute;
-  z-index: 2;
-  right: calc(var(--gutter) * 0.45);
-  bottom: 5vh;
-  width: clamp(150px, 16vw, 270px);
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 6px solid #fff;
-  border-radius: 30px;
-  background: #fff;
-  box-shadow: 0 30px 60px -20px rgb(120 20 65 / 0.55);
-  pointer-events: none;
-}
-
-.project__zoom img {
-  width: 215%;
-  max-width: none;
-  height: auto;
-}
-
 /* arch portrait with a soft glow */
 .photo::before {
   inset: -7% -9% 12% 14%;
@@ -203,21 +131,6 @@
 .photo__clip {
   border-radius: 999px 999px 28px 28px;
 }
-
-/* one dark scene, so the light ones have something to play against */
-.numbers {
-  margin-inline: clamp(8px, 1.4vw, 24px);
-  border-radius: 40px;
-  background:
-    radial-gradient(46vw 420px at 96% 100%, rgb(255 125 178 / 0.42), transparent),
-    radial-gradient(36vw 380px at 0 0, rgb(191 162 255 / 0.3), transparent),
-    var(--ink);
-  color: #fff;
-}
-
-.numbers dl { border-color: rgb(255 255 255 / 0.25); }
-.numbers dd { --dot: #fff; }
-.numbers dl div:nth-child(even) dd { --dot: #ff9dc3; }
 
 /* finale */
 .contact__her {
@@ -248,50 +161,14 @@
   .contact__her {
     display: none;
   }
-
-  .step .art {
-    right: 20%;
-    opacity: 0.35;
-  }
 }
 
 @media (max-width: 767px) {
   .scene {
-    height: 170px;
+    max-height: 25svh;
   }
 
   .project__ghost {
     font-size: 34vw;
-  }
-
-  .project__zoom {
-    top: 30%;
-    right: 8px;
-    bottom: auto;
-    width: 118px;
-    border-width: 4px;
-    border-radius: 22px;
-  }
-
-  .step {
-    align-content: start;
-  }
-
-  .step .art {
-    position: static;
-    order: 1;
-    grid-column: 1 / -1;
-    width: 150px;
-    height: 80px;
-    opacity: 1;
-    translate: none;
-  }
-
-  .step p {
-    order: 2;
-  }
-
-  .numbers {
-    border-radius: 28px;
   }
 }

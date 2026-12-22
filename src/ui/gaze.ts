@@ -1,53 +1,39 @@
 /**
- * The hero portrait looks towards the visitor's cursor.
+ * The hero portrait keeps its eyes on the visitor's cursor.
  *
- * `hero-looks.webp` holds the head only, in five resting poses plus the frames between them, so
- * she always glides from one look to the next and never rests on an in-between frame.
+ * `hero-looks.webp` holds the head in five looks plus the frames between them. Joined up they make
+ * a loop (front, right, up-right, up, front) with a branch from right to far right. The cursor picks
+ * a spot on that map and the head eases towards it, so it can change direction at any moment.
  */
 const COLUMNS = 7;
 const CELL = { x: 160, width: 460, height: 390, gap: 4 };
 
-type Pose = 'front' | 'right' | 'far' | 'up' | 'upRight';
-const FRAME: Record<Pose, number> = { front: 0, right: 1, far: 2, up: 3, upRight: 4 };
-const CLOSED = 5;
-/** [from, to, first in-between frame, how many] in sheet order */
-const PATHS: [Pose, Pose, number, number][] = [
-  ['front', 'right', 6, 11],
-  ['right', 'far', 17, 4],
-  ['front', 'up', 21, 11],
-  ['up', 'upRight', 32, 5],
-  ['upRight', 'right', 37, 4],
+const run = (from: number, to: number) =>
+  Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + Math.sign(to - from) * i);
+const LOOP = [0, ...run(6, 16), 1, ...run(40, 37), 4, ...run(36, 32), 3, ...run(31, 21)];
+const BRANCH = [1, ...run(17, 20), 2];
+const RIGHT = 12;
+/** Where the photographed looks sit on LOOP: front, right, up-right, up. */
+const POSES = [0, RIGHT, 17, 23];
+const BLINK = [41, 42, 5, 5, 42, 41, 0];
+
+/** `loop` is a position on LOOP; `branch` is only above zero while `loop` is at RIGHT. */
+type Spot = { loop: number; branch: number };
+type Stretch = { from: [number, number]; to: [number, number]; spot: (t: number) => Spot };
+
+/** Where each stretch sits around her face: x to the right, y upwards, both about 0 to 1. */
+const MAP: Stretch[] = [
+  { from: [0, 0], to: [0.5, 0], spot: (t) => ({ loop: 12 * t, branch: 0 }) },
+  { from: [0.5, 0], to: [1, 0], spot: (t) => ({ loop: RIGHT, branch: 5 * t }) },
+  { from: [0.5, 0], to: [0.72, 0.75], spot: (t) => ({ loop: 12 + 5 * t, branch: 0 }) },
+  { from: [0.72, 0.75], to: [0.1, 0.85], spot: (t) => ({ loop: 17 + 6 * t, branch: 0 }) },
+  { from: [0.1, 0.85], to: [0, 0], spot: (t) => ({ loop: 23 + 12 * t, branch: 0 }) },
 ];
-/** Without a mouse she looks around by herself, slowly. */
-const TOUR: Pose[] = ['right', 'front', 'up', 'upRight', 'front'];
-const BLINK = [41, 42, CLOSED, CLOSED, 42, 41, 0];
+/** Without a mouse she looks around by herself: right, front, up, up-right, front. */
+const TOUR: Spot[] = [12, 0, 23, 17, 0].map((loop) => ({ loop, branch: 0 }));
 
-/** Every frame on the way from one pose to a neighbouring one, ending on that pose. */
-function framesBetween(from: Pose, to: Pose): number[] | undefined {
-  for (const [a, b, first, count] of PATHS) {
-    const between = Array.from({ length: count }, (_, i) => first + i);
-    if (a === from && b === to) return [...between, FRAME[to]];
-    if (b === from && a === to) return [...between.reverse(), FRAME[to]];
-  }
-  return undefined;
-}
-
-/** Shortest way through the poses. */
-function route(from: Pose, to: Pose): number[] {
-  const queue: { pose: Pose; frames: number[] }[] = [{ pose: from, frames: [] }];
-  const seen = new Set<Pose>([from]);
-  while (queue.length) {
-    const { pose, frames } = queue.shift()!;
-    if (pose === to) return frames;
-    for (const next of Object.keys(FRAME) as Pose[]) {
-      const step = seen.has(next) ? undefined : framesBetween(pose, next);
-      if (!step) continue;
-      seen.add(next);
-      queue.push({ pose: next, frames: [...frames, ...step] });
-    }
-  }
-  return [];
-}
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const wrap = (loop: number) => ((loop % LOOP.length) + LOOP.length) % LOOP.length;
 
 export async function startGaze(): Promise<void> {
   const box = document.querySelector<HTMLElement>('.hero__her')!;
@@ -62,85 +48,134 @@ export async function startGaze(): Promise<void> {
     return; // the still portrait stays in place
   }
 
-  const paint = (index: number) => {
+  const draw = (index: number, alpha: number) => {
     const { x, width, height, gap } = CELL;
-    context.clearRect(x, 0, width, height);
+    context.globalAlpha = alpha;
     context.drawImage(sheet, (index % COLUMNS) * (width + gap), Math.floor(index / COLUMNS) * (height + gap), width, height, x, 0, width, height);
   };
+  let painted = -1;
+  /** Neighbouring frames are a pixel or two apart, so mixing them reads as movement. */
+  const paint = (frames: number[], at: number) => {
+    const index = Math.floor(at);
+    const next = frames[(index + 1) % frames.length];
+    const key = frames[index] * 1e4 + next * 100 + (at - index);
+    if (key === painted) return;
+    painted = key;
+    context.clearRect(CELL.x, 0, CELL.width, CELL.height);
+    draw(frames[index], 1);
+    if (at > index) draw(next, at - index);
+  };
 
-  let pose: Pose = 'front';
-  let wanted: Pose = 'front';
-  let frames: number[] = [];
-  let played = 0;
-  let begun = 0;
-  let length = 0;
-  let shown = 0;
-  let blinkAt = performance.now() + 3500;
-  let wantedAt = 0;
+  const now: Spot = { loop: 0, branch: 0 };
+  let goal: Spot = { loop: 0, branch: 0 };
+  let stretch = MAP[0];
+  let speed = 0;
+  let last = performance.now();
+  let movedAt = last;
+  let blinkAt = last + 3500;
+  let blinking = 0;
   let visible = false;
   let request = 0;
   const touch = matchMedia('(hover: none)').matches;
   let tour = 0;
-  let tourAt = performance.now() + 2500;
+  let tourAt = last + 2500;
 
-  const play = (list: number[], now: number, milliseconds: number) => {
-    frames = list;
-    played = 0;
-    begun = now;
-    length = milliseconds;
+  /** Shortest signed way round the loop. */
+  const way = (from: number, to: number) => {
+    const ahead = wrap(to - from);
+    return ahead > LOOP.length / 2 ? ahead - LOOP.length : ahead;
   };
-  const loop = (now: number) => {
+  const travel = (step: number) => {
+    const turn = way(now.loop, goal.loop);
+    if (now.branch > 0 && Math.abs(turn) > 1e-3) {
+      now.branch = Math.max(0, now.branch - step);
+    } else if (Math.abs(turn) > 1e-3) {
+      now.loop = Math.abs(turn) <= step ? goal.loop : wrap(now.loop + Math.sign(turn) * step);
+    } else {
+      now.loop = goal.loop;
+      const left = goal.branch - now.branch;
+      now.branch = Math.abs(left) <= step ? goal.branch : now.branch + Math.sign(left) * step;
+    }
+  };
+  const left = () => {
+    const turn = Math.abs(way(now.loop, goal.loop));
+    return turn > 1e-3 ? turn + now.branch + goal.branch : Math.abs(goal.branch - now.branch);
+  };
+
+  const loop = (time: number) => {
     request = requestAnimationFrame(loop);
-    if (frames.length) {
-      const t = Math.min(1, (now - begun) / length);
-      const eased = t * t * (3 - 2 * t);
-      played = Math.min(frames.length - 1, Math.floor(eased * frames.length));
-      if (frames[played] !== shown) paint((shown = frames[played]));
-      if (t === 1) frames = [];
+    const seconds = Math.min(0.05, (time - last) / 1000);
+    last = time;
+    if (blinking) {
+      const index = Math.floor((time - blinking) / 34);
+      if (index < BLINK.length) return paint([BLINK[index]], 0);
+      blinking = 0;
+    }
+    if (touch && time > tourAt) {
+      goal = TOUR[tour++ % TOUR.length];
+      tourAt = time + 3400;
+    }
+    // Once the cursor rests, settle on one of the photographed looks, never between two.
+    if (time - movedAt > 160) {
+      const pose = POSES.reduce((a, b) => (Math.abs(way(goal.loop, b)) < Math.abs(way(goal.loop, a)) ? b : a));
+      goal = { loop: pose, branch: goal.branch > 2.5 ? 5 : 0 };
+    }
+    const distance = left();
+    if (distance > 0) {
+      speed += (Math.min(44, distance * 7 + 2) - speed) * Math.min(1, seconds * 9);
+      travel(speed * seconds);
+      if (now.branch > 0) paint(BRANCH, now.branch);
+      else paint(LOOP, now.loop);
       return;
     }
-    if (touch && now > tourAt) {
-      want(TOUR[tour++ % TOUR.length]);
-      tourAt = now + 3400;
-    }
-    // A short pause before turning, so quick mouse movements do not make her twitch.
-    if (wanted !== pose && now - wantedAt > 90) {
-      const list = route(pose, wanted);
-      pose = wanted;
-      play(list, now, 180 + list.length * 22);
-    } else if (pose === 'front' && now > blinkAt) {
-      play(BLINK, now, 230);
-      blinkAt = now + 3800 + Math.random() * 2600;
+    speed = 0;
+    if (now.loop === 0 && time > blinkAt) {
+      blinking = time;
+      blinkAt = time + 3800 + Math.random() * 2600;
     }
   };
 
-  const want = (next: Pose) => {
-    if (next === wanted) return;
-    wanted = next;
-    wantedAt = performance.now();
+  const nearest = ({ from, to }: Stretch, x: number, y: number) => {
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const t = Math.min(1, Math.max(0, ((x - from[0]) * dx + (y - from[1]) * dy) / (dx * dx + dy * dy)));
+    return { t, away: Math.hypot(x - from[0] - dx * t, y - from[1] - dy * t) };
   };
   const look = (event: PointerEvent) => {
     if (!visible) return;
     const area = box.getBoundingClientRect();
     const faceX = area.left + area.width * 0.5;
     const faceY = area.top + area.height * 0.37;
-    const x = (event.clientX - faceX) / Math.max(1, innerWidth - faceX);
-    const up = (faceY - event.clientY) / Math.max(1, faceY);
-    // Boundaries move a little in favour of the current look, so she does not flicker on an edge.
-    const stay = (...poses: Pose[]) => (poses.includes(wanted) ? 0.05 : 0);
-    if (up > 0.42 - stay('up', 'upRight') && x > -0.35) want(x < 0.4 + stay('up') ? 'up' : 'upRight');
-    else want(x < 0.2 + stay('front') ? 'front' : x < 0.72 + stay('right') ? 'right' : 'far');
+    const x = Math.max(0, (event.clientX - faceX) / Math.max(1, innerWidth - faceX));
+    const y = Math.max(0, (faceY - event.clientY) / Math.max(1, faceY));
+    // Stay on the current stretch unless another is clearly closer, so she never dithers.
+    let best = nearest(stretch, x, y);
+    for (const other of MAP) {
+      const found = nearest(other, x, y);
+      if (found.away < best.away - 0.06) {
+        best = found;
+        stretch = other;
+      }
+    }
+    const spot = stretch.spot(smooth(smooth(best.t)));
+    goal = { loop: wrap(spot.loop), branch: spot.branch };
+    movedAt = performance.now();
+  };
+  const rest = () => {
+    goal = { loop: 0, branch: 0 };
+    stretch = MAP[0];
   };
   addEventListener('pointermove', look, { passive: true });
   addEventListener('pointerdown', look, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => want('front'));
+  document.documentElement.addEventListener('pointerleave', rest);
 
   context.drawImage(body, 0, 0, canvas.width, canvas.height);
-  paint(0);
+  paint(LOOP, 0);
   box.classList.add('hero__her--live');
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     cancelAnimationFrame(request);
+    last = performance.now();
     if (visible) request = requestAnimationFrame(loop);
   }).observe(box);
 }

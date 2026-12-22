@@ -21,7 +21,7 @@ html {
 body {
   overflow-x: clip;
   background:
-    radial-gradient(46vw 620px at 92% 14%, rgb(255 190 160 / 0.28), transparent) 0 0 / 100% 2400px,
+    radial-gradient(46vw 620px at 92% 28%, rgb(255 190 160 / 0.28), transparent) 0 0 / 100% 2400px,
     radial-gradient(52vw 760px at 4% 62%, rgb(255 150 195 / 0.24), transparent) 0 0 / 100% 2400px,
     var(--paper);
   color: var(--ink);

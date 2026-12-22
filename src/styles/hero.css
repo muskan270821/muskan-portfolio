@@ -153,11 +153,11 @@
   position: absolute;
   right: var(--gutter);
   bottom: clamp(30px, 6.5vh, 76px);
-  width: min(31vw, 440px);
+  width: min(35vw, 540px);
 }
 
 .hero__role {
-  font-size: clamp(2.2rem, 4vw, 3.9rem);
+  font-size: clamp(1.5rem, min(3.7vw, 6.4svh), 3.7rem);
   font-stretch: 88%;
   font-weight: 780;
   letter-spacing: -0.035em;
@@ -166,10 +166,14 @@
 
 .hero__role em {
   display: block;
+  margin-top: 0.12em;
+  font-size: 0.86em;
+  white-space: nowrap;
   color: var(--red);
 }
 
 .hero__bio {
+  max-width: 25em;
   margin-top: 16px;
   font-size: 1.15rem;
   line-height: 1.5;
@@ -215,10 +219,13 @@
 
 /* opening statement */
 .pitch {
-  padding-block: clamp(80px, 12vh, 140px) clamp(120px, 20vh, 220px);
-  border-radius: 0 0 48px 48px;
-  /* starts on the colour the hero flood ends on */
-  background: linear-gradient(#ffbdd4, #ffc9d8 45%, #ffdccf);
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  margin-top: -1px; /* hides the hairline a fractional pixel leaves under the pinned hero */
+  overflow: clip;
+  /* starts on the colour the hero flood ends on and melts into the page */
+  background: linear-gradient(#ffbdd4, #ffc9d8 40%, #ffdccf 72%, var(--paper));
 }
 
 .pitch em {
@@ -226,8 +233,8 @@
 }
 
 .pitch p {
-  font-size: clamp(2.3rem, 6vw, 5.9rem);
-  font-stretch: 88%;
+  font-size: clamp(2.7rem, min(8.2vw, 17svh), 9.4rem);
+  font-stretch: 84%;
   font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.04;
@@ -339,8 +346,8 @@
     margin-bottom: 14px;
   }
 
-  .hero__role em {
-    display: inline;
+  .hero__role {
+    font-size: clamp(1.9rem, 8.6vw, 2.6rem);
   }
 
   .hero__bio {
@@ -360,4 +367,28 @@
     padding-inline: 12px;
   }
 
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero__her {
+    left: 0;
+    width: 100vw;
+  }
+
+  .hero__halo {
+    width: 74vw;
+    margin-left: -37vw;
+  }
+}
+
+@media (max-width: 359px) {
+  .header .wrap {
+    padding-left: 14px;
+  }
+
+  .nav {
+    gap: 8px;
+    padding-right: 4px;
+    font-size: 0.95rem;
+  }
 }
