@@ -9,7 +9,7 @@ html {
   background: var(--paper);
   scroll-padding-top: 96px;
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgb(214 13 71 / 0.2);
+  -webkit-tap-highlight-color: rgb(255 157 195 / 0.35);
 }
 
 @media (pointer: fine) {
@@ -21,8 +21,8 @@ html {
 body {
   overflow-x: clip;
   background:
-    radial-gradient(46vw 620px at 92% 14%, rgb(255 150 110 / 0.3), transparent) 0 0 / 100% 2400px,
-    radial-gradient(52vw 760px at 4% 62%, rgb(240 60 140 / 0.2), transparent) 0 0 / 100% 2400px,
+    radial-gradient(46vw 620px at 92% 14%, rgb(255 190 160 / 0.28), transparent) 0 0 / 100% 2400px,
+    radial-gradient(52vw 760px at 4% 62%, rgb(255 150 195 / 0.24), transparent) 0 0 / 100% 2400px,
     var(--paper);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--sans);
@@ -88,12 +88,8 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--red);
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
-}
-
-.on-dark :focus-visible {
-  outline-color: #fff;
 }
 
 .wrap {
@@ -132,7 +128,8 @@ a {
 }
 
 .button--red {
-  background: var(--red);
+  background: var(--pink);
+  color: var(--ink);
 }
 
 .button--white {
@@ -157,13 +154,14 @@ a {
 
 @media (hover: hover) {
   .button:hover {
-    background: var(--red);
-    color: #fff;
+    background: var(--pink);
+    color: var(--ink);
   }
 
   .button--red:hover,
   .contact .button:hover {
     background: var(--ink);
+    color: #fff;
   }
 }
 

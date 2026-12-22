@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/loader.css';
 import './styles/hero.css';
 import './styles/sections.css';
+import { startGaze } from './ui/gaze';
 import { runLoader } from './ui/loader';
 import { prepareHero, startMotion } from './ui/motion';
 import { trackSections } from './ui/nav';
@@ -16,6 +17,8 @@ startMotion();
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll<HTMLCanvasElement>('.silk').forEach((canvas) => paintSilk(canvas, still));
+
+if (!still) void startGaze();
 
 const enterHero = prepareHero();
 void runLoader().then(enterHero);

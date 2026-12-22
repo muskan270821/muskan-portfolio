@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Muskan Jindal, WordPress Developer and Customer Success Manager</title>
     <meta name="description" content="I turn Figma and PSD designs into WordPress sites, and look after them from first call to launch and beyond. Based in Raipur, India. Open to freelance, agency and job offers." />
-    <meta name="theme-color" content="#fdeff2" />
+    <meta name="theme-color" content="#fff5f8" />
     <link rel="canonical" href="https://muskan.aiviny.com/" />
     <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -27,6 +27,7 @@
     <div class="loader" aria-hidden="true">
       <div class="loader__cols"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="loader__name"><span>Muskan</span><span class="loader__fill">Muskan</span></p>
+      <img class="loader__her" src="/src/assets/preloader.webp" alt="" width="1160" height="1056" fetchpriority="high" />
       <p class="loader__word">WordPress</p>
       <p class="loader__count">0</p>
     </div>
@@ -54,19 +55,16 @@
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero__frame">
-          <canvas class="silk" data-silk="blush" aria-hidden="true"></canvas>
-          <h1 class="hero__name" id="hero-title"><em>Hey, I’m</em> <span translate="no">Muskan</span></h1>
-          <div class="floats" aria-hidden="true"><div class="float float--1"><i></i><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--2"><i></i><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--3"><i></i><img src="/src/assets/projects/gravity-trampoline-park.webp" alt="" width="900" height="1032" decoding="async" /></div><div class="float float--4"><i></i><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="1032" decoding="async" /></div></div>
-          <img class="hero__her" src="/src/assets/portrait-cutout.webp" alt="Muskan Jindal smiling, with long dark hair and folded hands" width="980" height="1706" fetchpriority="high" />
-          <svg class="hero__seal" viewBox="0 0 200 200" aria-hidden="true">
-            <defs><path id="ring" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0" /></defs>
-            <circle cx="100" cy="100" r="98" />
-            <text><textPath href="#ring" textLength="470">OPEN TO FREELANCE, AGENCY AND JOB OFFERS ✦ </textPath></text>
-            <path d="M78 122 122 78M86 78h36v36" />
-          </svg>
-          <div class="hero__left"><p class="hero__role">WordPress <em>Developer</em></p></div>
+          <div class="hero__halo" aria-hidden="true"></div>
+          <h1 class="hero__name" id="hero-title"><em>Hey, I’m</em> <span class="visually-hidden" translate="no">Muskan</span><span class="letters" translate="no" aria-hidden="true"><i>M</i><i>u</i><i>s</i><i>k</i><i>a</i><i>n</i></span></h1>
+          <div class="hero__her" role="img" aria-label="Muskan Jindal at a laptop, wearing pink headphones and smiling">
+            <img src="/src/assets/hero-front.webp" alt="" width="752" height="500" fetchpriority="high" />
+            <canvas width="752" height="500" aria-hidden="true"></canvas>
+            <img class="hero__sheet" src="/src/assets/hero-looks.webp" alt="" width="3044" height="1524" decoding="async" />
+          </div>
           <div class="hero__right">
-            <p>I turn Figma and PSD designs into WordPress sites, and look after them from first call to launch and beyond.</p>
+            <p class="hero__role">WordPress <em>Developer</em></p>
+            <p class="hero__bio">I turn Figma and PSD designs into WordPress sites, and look after them from first call to launch and beyond.</p>
             <div class="actions">
               <a class="button button--red" href="mailto:muskanjindal3330@gmail.com">Hire me</a>
               <a class="button" href="#work">View my work</a>
@@ -121,7 +119,7 @@
           <p>A few of the live websites I’ve worked on.</p>
         </div>
         <ul class="projects">
-          <li class="project on-dark">
+          <li class="project">
             <div class="project__scene">
               <a class="project__image" href="https://artzone4kids.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/artzone4kids.webp" alt="" width="900" height="2460" loading="lazy" decoding="async" /></a>
               <div class="project__text">
@@ -132,7 +130,7 @@
               </div>
             </div>
           </li>
-          <li class="project on-dark">
+          <li class="project">
             <div class="project__scene">
               <a class="project__image" href="https://fidosfancy.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/fidos-fancy.webp" alt="" width="900" height="1785" loading="lazy" decoding="async" /></a>
               <div class="project__text">
@@ -143,7 +141,7 @@
               </div>
             </div>
           </li>
-          <li class="project on-dark">
+          <li class="project">
             <div class="project__scene">
               <a class="project__image" href="https://mixedmigration.org/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/mixed-migration-centre.webp" alt="" width="900" height="2718" loading="lazy" decoding="async" /></a>
               <div class="project__text">
@@ -154,7 +152,7 @@
               </div>
             </div>
           </li>
-          <li class="project on-dark">
+          <li class="project">
             <div class="project__scene">
               <a class="project__image" href="https://gravitykokomo.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/gravity-trampoline-park.webp" alt="" width="900" height="2400" loading="lazy" decoding="async" /></a>
               <div class="project__text">
@@ -165,7 +163,7 @@
               </div>
             </div>
           </li>
-          <li class="project on-dark">
+          <li class="project">
             <div class="project__scene">
               <a class="project__image" href="https://mybluetonguegallery.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="bar"><i></i><i></i><i></i></span><img src="/src/assets/projects/bluetongue-gallery.webp" alt="" width="900" height="1032" loading="lazy" decoding="async" /></a>
               <div class="project__text">
@@ -211,7 +209,7 @@
         </div>
       </section>
 
-      <section class="numbers on-dark" aria-labelledby="numbers-title">
+      <section class="numbers" aria-labelledby="numbers-title">
         <div class="wrap">
           <h2 id="numbers-title">Career highlights</h2>
           <dl>
@@ -241,7 +239,7 @@
 
       <div class="ribbon " aria-hidden="true"><p><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i><span>Let’s talk</span><i></i><s>Write to me</s><i></i></p><p><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i><s>Let’s talk</s><i></i><span>Write to me</span><i></i></p></div>
 
-      <section class="contact on-dark" id="contact" aria-labelledby="contact-title">
+      <section class="contact" id="contact" aria-labelledby="contact-title">
         <canvas class="silk" data-silk="rose" aria-hidden="true"></canvas>
         <div class="wrap">
           <h2 id="contact-title">Your next WordPress site starts with one <em>short message.</em></h2>

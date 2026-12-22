@@ -1,15 +1,15 @@
 :root {
   /* colour */
-  --paper: #fdeff2;
+  --paper: #fff5f8;
   --ink: #1a1014;
-  --red: #d60d47;
-  --red-on-ink: #ff4d78;
-  --flood: linear-gradient(#a8083f, #c60c4c);
-  --plum: linear-gradient(140deg, #3a0a22, #1a1014 62%);
-  --rose: linear-gradient(140deg, #d60d47, #a30c5e);
-  --petal: linear-gradient(140deg, #ffe0d0, #fcc6d6 70%);
+  --red: #c92a70; /* accent text and thin lines */
+  --pink: #ff9dc3; /* filled buttons and badges, always with ink text */
+  --flood: linear-gradient(#ffd3e2, #ffbdd4);
+  --cream: linear-gradient(140deg, #fff, #ffdfea 70%);
+  --candy: linear-gradient(140deg, #ffc4da, #ffa6c8);
+  --petal: linear-gradient(140deg, #ffece2, #ffd2df 75%);
   --grey: #5e5e64;
-  --mist: #fad3dc;
+  --mist: #ffdfe9;
   --rule: rgb(26 16 20 / 0.16);
 
   /* space */

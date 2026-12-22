@@ -22,11 +22,16 @@ export async function runLoader(): Promise<void> {
     gsap.set(fill, { clipPath: `inset(${100 - value}% -5% 0% -5%)` });
   };
 
-  const portrait = document.querySelector<HTMLImageElement>('.hero__her')!;
+  const portrait = document.querySelector<HTMLImageElement>('.hero__her img')!;
+  const photo = loader.querySelector<HTMLImageElement>('.loader__her')!;
   const ready = Promise.race([
     Promise.all([portrait.decode().catch(() => undefined), document.fonts.ready]),
     new Promise((resolve) => setTimeout(resolve, 3500)),
   ]);
+
+  // Give the preloader photo a moment to arrive, but never hold the page for it.
+  await Promise.race([photo.decode().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 1200))]);
+  gsap.to(photo, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out' });
 
   await gsap.to(state, { value: 82, duration: 1.3, ease: 'power2.inOut', onUpdate: draw });
   await ready;
@@ -41,6 +46,7 @@ export async function runLoader(): Promise<void> {
       },
     })
     .to('.loader__name, .loader__word, .loader__count', { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power3.in' })
+    .to(photo, { yPercent: 104, duration: 0.6, ease: 'power3.in' }, 0)
     .to('.loader__cols i', { yPercent: -101, duration: 0.85, stagger: 0.07, ease: 'expo.inOut' }, 0.25);
   await new Promise((resolve) => setTimeout(resolve, 650));
 }

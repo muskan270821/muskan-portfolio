@@ -45,8 +45,7 @@
   width: clamp(124px, 12vw, 172px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--plum);
-  color: #fff;
+  background: var(--cream);
   text-align: center;
   line-height: 1.15;
 }
@@ -91,7 +90,7 @@
 }
 
 .chips li {
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.45);
   padding: 6px 14px;
   border: 1.5px solid currentColor;
   border-radius: var(--pill);
@@ -143,7 +142,7 @@
   padding: clamp(24px, 2.2vw, 36px);
   border-radius: var(--radius);
   background: var(--petal);
-  box-shadow: 0 34px 60px -34px rgb(90 6 40 / 0.55);
+  box-shadow: 0 34px 60px -34px rgb(201 42 112 / 0.4);
 }
 
 /* soft light in the corner behind each drawing */
@@ -155,7 +154,7 @@
   width: 340px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 138 92 / 0.55), transparent);
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), transparent);
 }
 
 .skill > * {
@@ -176,25 +175,15 @@
 }
 
 .art .hot {
-  stroke: #ff9a6e;
-}
-
-.skill:nth-child(3n + 2) .hot {
-  stroke: #ffc9b3;
-}
-
-.skill:nth-child(3n) .hot {
   stroke: var(--red);
 }
 
 .skill:nth-child(3n + 1) {
-  background: var(--plum);
-  color: #fff;
+  background: var(--cream);
 }
 
 .skill:nth-child(3n + 2) {
-  background: var(--rose);
-  color: #fff;
+  background: var(--candy);
 }
 
 .skill h3 {
@@ -247,17 +236,16 @@
   min-height: 560px;
   overflow: clip;
   background:
-    radial-gradient(60vw 70vh at 88% 92%, rgb(214 13 71 / 0.75), transparent),
-    radial-gradient(40vw 50vh at 4% 0, rgb(255 138 92 / 0.28), transparent),
-    #1d0813;
-  color: #fff;
+    radial-gradient(60vw 70vh at 88% 92%, rgb(255 150 193 / 0.8), transparent),
+    radial-gradient(40vw 50vh at 4% 0, rgb(255 214 196 / 0.9), transparent),
+    #ffe3ec;
 }
 
 .project:nth-child(even) {
   background:
-    radial-gradient(60vw 70vh at 96% 6%, rgb(190 20 120 / 0.75), transparent),
-    radial-gradient(44vw 60vh at 30% 104%, rgb(255 110 90 / 0.3), transparent),
-    #1d0813;
+    radial-gradient(60vw 70vh at 96% 6%, rgb(255 188 164 / 0.7), transparent),
+    radial-gradient(44vw 60vh at 30% 104%, rgb(255 255 255 / 0.8), transparent),
+    #ffcfdf;
 }
 
 .motion .project {
@@ -286,7 +274,7 @@
   overflow: clip;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 50px 90px -30px rgb(0 0 0 / 0.75);
+  box-shadow: 0 50px 90px -34px rgb(120 20 65 / 0.5);
 }
 
 .project__image .bar {
@@ -315,7 +303,7 @@
   margin-bottom: 20px;
   padding: 5px 14px;
   border-radius: var(--pill);
-  background: var(--red);
+  background: #fff;
   font-weight: 600;
 }
 
@@ -352,18 +340,16 @@
   padding: clamp(28px, 4vw, 64px);
   border-radius: var(--radius);
   background: var(--petal);
-  box-shadow: 0 -18px 50px -22px rgb(60 4 28 / 0.5);
+  box-shadow: 0 -18px 50px -22px rgb(201 42 112 / 0.35);
   transform-origin: 50% 0;
 }
 
 .step:nth-child(3n + 1) {
-  background: var(--plum);
-  color: #fff;
+  background: var(--cream);
 }
 
 .step:nth-child(3n + 2) {
-  background: var(--rose);
-  color: #fff;
+  background: var(--candy);
 }
 
 .step h3 {
@@ -376,12 +362,8 @@
   font: italic 400 clamp(5rem, 11vw, 11rem) / 0.75 var(--serif);
 }
 
-.step:nth-child(3n + 1) .step__number {
-  color: var(--red-on-ink);
-}
-
 .step:nth-child(3n + 2) .step__number {
-  color: #fff;
+  color: var(--ink);
 }
 
 .step p {
@@ -497,10 +479,9 @@
 .numbers {
   padding-block: var(--section);
   background:
-    radial-gradient(50vw 480px at 100% 100%, rgb(214 13 71 / 0.6), transparent),
-    radial-gradient(40vw 400px at 0 0, rgb(170 14 100 / 0.5), transparent),
-    #1a0a12;
-  color: #fff;
+    radial-gradient(50vw 480px at 100% 100%, rgb(255 170 204 / 0.85), transparent),
+    radial-gradient(40vw 400px at 0 0, rgb(255 226 212 / 0.9), transparent),
+    #ffdbe7;
 }
 
 .numbers h2 {
@@ -513,7 +494,7 @@
   gap: 48px 32px;
   margin-top: clamp(48px, 6vw, 96px);
   padding-block: 44px;
-  border-block: 1px solid rgb(255 255 255 / 0.4);
+  border-block: 1px solid var(--rule);
 }
 
 .numbers dl div {
@@ -523,7 +504,7 @@
 }
 
 .numbers dd {
-  --dot: #fff;
+  --dot: var(--ink);
   color: var(--dot);
   font-size: clamp(4rem, 9.8vw, 9.6rem);
   font-stretch: 70%;
@@ -535,7 +516,7 @@
 }
 
 .numbers dl div:nth-child(even) dd {
-  --dot: var(--red-on-ink);
+  --dot: var(--red);
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -619,8 +600,7 @@
   isolation: isolate;
   overflow: clip;
   border-radius: 40px 40px 0 0;
-  background: var(--red);
-  color: #fff;
+  background: #ffc9dc;
 }
 
 .contact .silk {
@@ -640,10 +620,6 @@
 .contact h2 {
   max-width: 11em;
   font-size: clamp(3.1rem, 9.4vw, 9.6rem);
-}
-
-.contact h2 em {
-  color: #fff;
 }
 
 .contact__open {
@@ -683,8 +659,7 @@
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: var(--red);
-  color: #fff;
+  background: var(--pink);
   font-weight: 660;
   pointer-events: none;
   opacity: 0;

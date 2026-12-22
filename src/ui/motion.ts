@@ -57,46 +57,29 @@ export function startMotion(): void {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
-/** The poster comes apart: windows fly past, then a flood of rose opens the next scene. */
+/** Scrolling pulls the letters apart while the circle behind her grows to fill the screen. */
 function hero(wide: boolean): void {
-  const frame = one('.hero__frame');
-  const floats = all('.float');
-
   gsap
     .timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: frame,
+        trigger: '.hero__frame',
         pin: true,
         scrub: 0.6,
         start: 'top top',
-        end: () => `+=${innerHeight * (wide ? 1.7 : 1.3)}`,
+        end: () => `+=${innerHeight * (wide ? 1.3 : 1)}`,
         invalidateOnRefresh: true,
       },
     })
-    .to(
-      floats,
-      {
-        x: (i) => (i < 2 ? -1 : 1) * innerWidth * (i % 3 ? 0.34 : 0.22),
-        y: (i) => (i % 2 ? 1 : -1) * innerHeight * 0.22,
-        z: 620,
-        rotationY: (i) => (i < 2 ? 50 : -50),
-        duration: 1.5,
-        ease: 'power1.in',
-        stagger: 0.06,
-      },
-      0,
-    )
-    .to('.hero__left', { x: () => -innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0.1)
-    .to('.hero__right', { x: () => innerWidth * 0.3, autoAlpha: 0, duration: 0.8 }, 0.1)
-    .to('.hero__seal', { rotation: 300, transformOrigin: '50% 50%', duration: 2 }, 0)
-    .to('.hero__name', { scale: 1.35, duration: 2 }, 0)
-    .to('.hero__her', { scale: 1.3, transformOrigin: '50% 30%', duration: 2 }, 0)
+    .to('.letters i', { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
+    .to('.hero__name em', { autoAlpha: 0, duration: 0.4 }, 0)
+    .to('.hero__right', { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
+    .to('.hero__her', { scale: 1.16, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
-      { clipPath: 'circle(0% at 50% 100%)' },
-      { clipPath: 'circle(150% at 50% 100%)', duration: 1.3, ease: 'power1.in' },
-      0.9,
+      { clipPath: 'circle(0% at 30% 72%)' },
+      { clipPath: 'circle(150% at 30% 72%)', duration: 1.1, ease: 'power1.in' },
+      0.8,
     )
     .to({}, { duration: 0.1 });
 }
@@ -108,38 +91,43 @@ function hero(wide: boolean): void {
 export function prepareHero(): () => void {
   if (!document.documentElement.classList.contains('loading') || location.hash) return () => undefined;
   const entrance = gsap
-    .timeline({ paused: true, defaults: { duration: 1.2, ease: 'expo.out' } })
-    .from('.hero__name', { yPercent: 70, opacity: 0 }, 0)
-    .from('.hero__her', { yPercent: 45, opacity: 0, duration: 1.4 }, 0.1)
-    .from('.float img, .float i', { opacity: 0, duration: 0.5 }, 0.45)
-    .from('.float', { scale: 0, stagger: 0.09, ease: 'back.out(1.6)', duration: 0.9 }, 0.4)
-    .from('.hero__seal', { scale: 0, transformOrigin: '50% 50%', ease: 'back.out(1.6)', duration: 0.9 }, 0.7)
-    .from('.hero__role, .hero__right > *', { y: 50, opacity: 0, stagger: 0.09, clearProps: 'all' }, 0.55)
-    .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.5);
+    .timeline({ paused: true, defaults: { duration: 1.1, ease: 'expo.out' } })
+    .from('.hero__halo', { scale: 0, duration: 1.5 }, 0)
+    .from('.letters i', { yPercent: 125, stagger: 0.06, duration: 1.2 }, 0.1)
+    .from('.hero__her', { yPercent: 105, duration: 1.4 }, 0.25)
+    .from('.hero__name em', { x: -40, opacity: 0, clearProps: 'transform' }, 0.75)
+    .from('.hero__role, .hero__bio, .hero .actions', { y: 40, opacity: 0, stagger: 0.1, clearProps: 'all' }, 0.8)
+    .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.6);
   return () => entrance.play();
 }
 
-/** Mouse depth in the hero, tilting cards and buttons that lean towards the pointer. */
+/** She turns with the cursor, nearby letters lift, and cards and buttons lean towards it. */
 function pointer(): () => void {
-  const layers = all('.floats, .hero__her').map((el, i) => ({
-    x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
-    depth: i ? 14 : -46,
-  }));
-  const scene = {
-    x: gsap.quickTo('.floats', 'rotationY', { duration: 0.9, ease: 'power3' }),
-    y: gsap.quickTo('.floats', 'rotationX', { duration: 0.9, ease: 'power3' }),
-  };
+  gsap.set('.hero__her', { transformPerspective: 1100, transformOrigin: '50% 100%' });
+  const ease = { duration: 0.9, ease: 'power3' };
+  const herX = gsap.quickTo('.hero__her', 'x', ease);
+  // Her poses only look right and up; turning the whole portrait covers the left.
+  const herTurn = gsap.quickTo('.hero__her', 'rotationY', ease);
+  const haloX = gsap.quickTo('.hero__halo', 'x', { duration: 1.4, ease: 'power3' });
+  const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
   const on = (el: HTMLElement, type: string, fn: (event: PointerEvent) => void) =>
     el.addEventListener(type, fn as EventListener, { signal: stop.signal, passive: true });
 
   on(one('.hero__frame'), 'pointermove', (event) => {
     const x = event.clientX / innerWidth - 0.5;
-    const y = event.clientY / innerHeight - 0.5;
-    layers.forEach((layer) => layer.x(x * layer.depth));
-    scene.x(x * 16);
-    scene.y(y * -10);
+    herX(x * 36);
+    herTurn(x * 14);
+    haloX(x * -30);
+    const boxes = letters.map(({ el }) => el.getBoundingClientRect());
+    letters.forEach(({ lift }, i) => {
+      const box = boxes[i];
+      const far = Math.abs(event.clientX - (box.left + box.width / 2)) / (innerWidth * 0.16);
+      const inName = event.clientY < box.bottom + 60;
+      lift(inName ? -26 * Math.max(0, 1 - far) : 0);
+    });
   });
+  on(one('.hero__frame'), 'pointerleave', () => letters.forEach(({ lift }) => lift(0)));
 
   const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
     on(el, 'pointermove', (event) => {
@@ -363,7 +351,7 @@ function headlines(): void {
   });
 }
 
-/** Red "Visit" disc that follows the mouse over a project screenshot. */
+/** Pink "Visit" disc that follows the mouse over a project screenshot. */
 function dot(): () => void {
   const disc = one('.dot');
   const x = gsap.quickTo(disc, 'x', { duration: 0.35, ease: 'power3' });

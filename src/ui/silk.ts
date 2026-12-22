@@ -1,7 +1,6 @@
 /** Slow, folded-fabric gradient drawn with one small WebGL shader. */
 const PALETTES: Record<string, number[][]> = {
-  blush: [[0xff, 0xf3, 0xf3], [0xff, 0xb3, 0xcd], [0xff, 0xcd, 0xb0], [0xff, 0x9f, 0xc0]],
-  rose: [[0x8c, 0x06, 0x3a], [0xd6, 0x0d, 0x47], [0xb3, 0x0d, 0x63], [0x5c, 0x07, 0x30]],
+  rose: [[0xff, 0xe6, 0xee], [0xff, 0xb8, 0xd2], [0xff, 0xd6, 0xc6], [0xff, 0xa3, 0xc5]],
 };
 
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -43,7 +42,7 @@ export function paintSilk(canvas: HTMLCanvasElement, still: boolean): void {
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const colours = PALETTES[canvas.dataset.silk ?? 'blush'].flat().map((v) => v / 255);
+  const colours = PALETTES[canvas.dataset.silk ?? 'rose'].flat().map((v) => v / 255);
   gl.uniform3fv(uniform('c'), new Float32Array(colours));
   const [uSize, uMouse, uTime] = [uniform('size'), uniform('mouse'), uniform('t')];
 
