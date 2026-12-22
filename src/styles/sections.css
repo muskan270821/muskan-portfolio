@@ -936,104 +936,172 @@
   }
 }
 
-/* With motion on, the cards stand like billboards along a road that scrolls sideways (src/ui/road.ts) */
-.motion .road {
-  --base: clamp(74px, 12svh, 120px);
-  --post: 84px;
+/* With motion on, the cards are clipped to a curved rail that scrolls sideways (src/ui/rail.ts) */
+.motion .rail {
+  --hump: 9svh;
+  --step: 4svh;
+  --rail: calc(158px + 7svh + var(--hump));
   position: relative;
   height: 100svh;
-  min-height: 540px;
+  min-height: 560px;
   overflow: clip;
-  background: linear-gradient(#fff5f8 10%, #ffe6ee 55%, #ffdccd);
+  background: linear-gradient(#ffdfe9, #ffcbdb);
 }
 
-.motion .road::before {
-  content: '';
+.motion .projects__title {
   position: absolute;
-  top: 17%;
-  right: 9%;
-  width: min(38vw, 46svh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(#ffb9d2, #ffd8c7 80%);
+  z-index: 3;
+  top: 104px;
+  right: 0;
+  left: 0;
+  padding-block: 0;
 }
 
-.motion .road__track {
-  position: relative;
+.motion .projects__title h2 {
+  font-size: clamp(2.1rem, min(5vw, 7svh), 4.6rem);
+  line-height: 1;
+}
+
+.motion .projects__title p {
+  margin-top: 8px;
+  font-size: 1.1rem;
+}
+
+.rail__arrows {
+  position: absolute;
+  top: 0;
+  right: max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
   display: flex;
+  gap: 10px;
+}
+
+.rail__arrows button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff5f8;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, opacity 0.25s;
+}
+
+.rail__arrows button:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.rail__arrows button[aria-disabled='true'] {
+  opacity: 0.35;
+}
+
+.rail__arrows svg {
+  width: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motion .rail__track {
+  --swing: 0deg;
+  position: relative;
   width: max-content;
   height: 100%;
   will-change: transform;
 }
 
-.motion .projects__title {
-  flex: none;
-  align-self: center;
-  width: min(88vw, 900px);
-  margin: 0;
-  padding: 0 var(--gutter) 16svh max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
-  box-sizing: content-box;
-}
-
 .motion .projects {
   display: flex;
-  align-items: flex-end;
-  gap: clamp(150px, 30vw, 520px);
+  align-items: flex-start;
+  gap: clamp(36px, 5.4vw, 104px);
   max-width: none;
   margin: 0;
-  padding: 0 26vw 0 clamp(20px, 8vw, 140px);
+  padding: 0 max(8vw, calc((100vw - 1520px) / 2 + var(--gutter))) 0 max(var(--gutter), calc((100vw - 1520px) / 2 + var(--gutter)));
 }
 
 .motion .project {
+  --tilt: -2deg;
+  --loose: 1;
   position: relative;
   z-index: 1;
+  isolation: isolate;
   flex: none;
-  width: clamp(270px, min(78vw, 66svh), 620px);
-  height: calc(max(100svh, 540px) - 104px - var(--base) - var(--post) - 5svh);
-  margin-bottom: calc(var(--base) + var(--post));
+  width: clamp(268px, min(80vw, 54svh), 520px);
+  height: calc(max(100svh, 560px) - var(--rail) - var(--step) - 46px);
+  margin-top: calc(var(--rail) + 14px);
+  padding: 30px 14px 12px;
+  border-radius: 0;
+  background: none;
   opacity: 0;
-  rotate: 9deg;
-  translate: 0 46%;
-  transform-origin: 50% 100%;
-  transition: opacity 0.35s, rotate 0.9s cubic-bezier(0.2, 1.5, 0.4, 1), translate 0.8s cubic-bezier(0.2, 1.2, 0.4, 1);
+  rotate: calc(var(--tilt) + var(--swing) * var(--loose));
+  translate: 0 24%;
+  transform-origin: 50% -14px;
+  transition: opacity 0.35s, translate 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 .motion .project:nth-child(even) {
-  margin-bottom: calc(var(--base) + var(--post) + 5svh);
+  --tilt: 1.8deg;
+  --loose: 1.35;
+  margin-top: calc(var(--rail) + 14px + var(--step));
 }
 
-.motion .project--up {
+.motion .project:nth-child(3) {
+  --tilt: -1.2deg;
+  --loose: 0.8;
+}
+
+.motion .project--up,
+.motion .project--up:hover {
   opacity: 1;
-  rotate: 0deg;
   translate: 0 0;
+  box-shadow: none;
 }
 
-/* The two posts of the billboard */
-.motion .project::before {
+/* Paper with a torn, scalloped top */
+.motion .project::after {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 100%;
-  right: 20%;
-  left: 20%;
-  height: var(--post);
-  border: solid var(--ink);
-  border-width: 0 9px;
+  inset: 0;
+  border-bottom: 4px solid #ff7fb0;
+  background: repeating-linear-gradient(90deg, #d9a9bb 0 5px, transparent 5px 9px) 0 17px / 100% 1px no-repeat #fffafc;
+  -webkit-mask: radial-gradient(circle at 50% 0, transparent 6px, #000 6.6px) 0 0 / 20px 100%;
+  mask: radial-gradient(circle at 50% 0, transparent 6px, #000 6.6px) 0 0 / 20px 100%;
+}
+
+/* The clip */
+.motion .project::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -26px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 48px;
+  background: linear-gradient(#8e1748 0 18px, #8a7f86 18px 19px, #d8d2d6 19px, #bdb5ba);
+  clip-path: polygon(12% 0, 88% 0, 88% 36%, 100% 38%, 90% 100%, 10% 100%, 0 38%, 12% 36%);
 }
 
 .motion .project__image {
   flex: 1;
   min-height: 0;
   aspect-ratio: auto;
+  border-radius: 4px;
 }
 
 .motion .project__text {
+  position: relative;
   flex: none;
-  padding-top: 20px;
+  padding: 18px 8px 8px;
 }
 
 .motion .project h3 {
-  font-size: clamp(1.6rem, min(2.6vw, 4.6svh), 2.6rem);
+  margin-top: 0;
+  font-size: clamp(1.6rem, min(2.4vw, 4.4svh), 2.5rem);
 }
 
 .motion .project h3 + p {
@@ -1041,7 +1109,24 @@
   font-size: 1rem;
 }
 
-.road svg {
+/* What kind of site it is, as a rubber stamp */
+.motion .project__type {
+  position: absolute;
+  right: 4px;
+  bottom: 12px;
+  max-width: 11.5em;
+  padding: 6px 10px;
+  border: 4px double currentcolor;
+  border-radius: 7px;
+  color: #a81d59;
+  font: 700 0.74rem / 1.2 var(--sans, inherit);
+  letter-spacing: 0.09em;
+  text-align: center;
+  text-transform: uppercase;
+  rotate: -6deg;
+}
+
+.rail__line {
   position: absolute;
   top: 0;
   left: 0;
@@ -1049,83 +1134,141 @@
   pointer-events: none;
 }
 
-.road__ground {
-  fill: #ffc3d7;
-}
-
-.road__tar,
-.road__line {
+.rail__line path {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 76;
+  stroke: #c92a70;
+  stroke-width: 20;
   stroke-linejoin: round;
 }
 
-.road__line {
-  stroke: #ffb0cd;
+.rail__line path:first-child {
+  stroke: rgb(120 20 65 / 0.16);
+  translate: 0 12px;
+}
+
+.rail__line path:last-child {
+  stroke: #f0709f;
   stroke-width: 5;
-  stroke-dasharray: 34 26;
-}
-
-.road__car {
-  z-index: 2;
-  width: 118px;
-  height: 58px;
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-
-.road__wheel {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
+  translate: 0 -4px;
 }
 
 @media (max-height: 759px) and (min-width: 768px) {
-  .motion .road {
-    --post: 70px;
-  }
-
   .motion .project {
     flex-direction: row;
-    width: min(74vw, 760px);
+    width: min(74vw, 660px);
   }
 
   .motion .project__text {
-    width: 42%;
-    padding: 10px 10px 8px 20px;
+    width: 45%;
+    padding: 6px 6px 4px 20px;
+  }
+
+  .motion .project h3 {
+    margin-bottom: 6px;
+    font-size: 1.55rem;
+  }
+
+  .motion .project h3 + p {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .motion .project__type {
+    position: static;
+    order: 3;
+    max-width: none;
+    margin: auto 0 12px;
+    font-size: 0.66rem;
+    rotate: -3deg;
+  }
+
+  .motion .project .button {
+    order: 4;
+    margin-top: 0;
   }
 }
 
 @media (max-width: 767px) {
-  .motion .road {
-    --post: 66px;
-    --base: clamp(48px, 8svh, 80px);
+  .motion .rail {
+    --hump: 6svh;
+    --step: 3svh;
+    --rail: calc(192px + var(--hump));
+  }
+
+  .motion .projects__title p {
+    font-size: 1rem;
+  }
+
+  .motion .project {
+    padding: 28px 12px 8px;
   }
 
   .motion .project__text {
-    padding: 14px 8px 6px;
+    padding: 12px 4px 8px;
   }
 
   .motion .project h3 {
-    margin-block: 4px 8px;
-  }
-
-  .motion .project__type {
-    font-size: 1.3rem;
+    margin-bottom: 6px;
   }
 
   .motion .project h3 + p {
     margin-bottom: 12px;
+    font-size: 0.98rem;
     line-height: 1.35;
   }
 
-  .road__tar {
-    stroke-width: 58;
+  .motion .project__type {
+    max-width: 9.5em;
+    font-size: 0.66rem;
   }
 
-  .road__car {
-    width: 92px;
-    height: 45px;
+  .rail__arrows button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .rail__line path {
+    stroke-width: 15;
+  }
+}
+
+@media (max-width: 360px) {
+  .motion .projects__title h2 {
+    font-size: 1.75rem;
+  }
+
+  .motion .projects__title p {
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .rail__arrows {
+    top: -12px;
+    gap: 6px;
+  }
+
+  .rail__arrows button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .motion .rail {
+    --rail: calc(166px + var(--hump));
+  }
+
+  .motion .project .button {
+    padding-inline: 16px;
+  }
+
+  .motion .project .button svg {
+    display: none;
+  }
+
+  .motion .project__type {
+    padding: 4px 6px;
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
   }
 }
 

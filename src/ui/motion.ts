@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { road } from './road';
+import { rail } from './rail';
 
 const all = (selector: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<HTMLElement>(selector));
@@ -33,7 +33,7 @@ export function startMotion(): void {
       ribbons('.ribbon--tools');
       photo();
       const removeChat = skills();
-      const removeRoad = road(Boolean(conditions.mouse));
+      const removeRail = rail(Boolean(conditions.mouse));
       const removeTrail = process(wide);
       journey();
       numbers();
@@ -48,7 +48,7 @@ export function startMotion(): void {
         removePointer?.();
         removeTrail();
         removeChat();
-        removeRoad();
+        removeRail();
         document.documentElement.classList.remove('motion');
       };
     },
