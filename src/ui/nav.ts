@@ -6,17 +6,37 @@ export function trackSections(): void {
     if (section) links.set(section, link);
   });
 
+  const last = Array.from(links.keys()).pop();
+  let middle: Element | undefined;
+  let atEnd = false;
+  const mark = () => {
+    const current = atEnd ? last : middle;
+    links.forEach((link, section) => {
+      if (section === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
-        const link = links.get(target);
-        if (isIntersecting) link?.setAttribute('aria-current', 'true');
-        else link?.removeAttribute('aria-current');
+        if (isIntersecting) middle = target;
+        else if (middle === target) middle = undefined;
       }
+      mark();
     },
     // A thin line 40% down the screen, so only one section matches at a time.
     { rootMargin: '-40% 0px -59.9% 0px' },
   );
+  // The last section is too short to reach that line, so it counts once it is nearly all visible.
+  if (last) {
+    new IntersectionObserver(
+      ([entry]) => {
+        atEnd = entry.intersectionRatio > 0.85;
+        mark();
+      },
+      { threshold: [0.85, 0.9] },
+    ).observe(last);
+  }
   links.forEach((_, section) => observer.observe(section));
 }
 

@@ -22,17 +22,23 @@
 /* Cuts the photo off at the sides and bottom of the arch, and lets the head rise above it */
 .photo__clip {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 4.5;
   clip-path: inset(-30% 0 0 round 0 0 28px 28px);
 }
 
-:is(.photo, .guide) :is(img, canvas) {
+:is(.photo, .guide) img {
   position: absolute;
   bottom: 0;
-  left: -6%;
-  width: 112%;
+  left: -17%;
+  width: 128%;
   max-width: none;
   height: auto;
+}
+
+/* Flipped, so she faces the text beside her */
+.photo img {
+  left: -11%;
+  transform: scaleX(-1);
 }
 
 .photo__badge {
@@ -544,7 +550,7 @@
 
 /* services: a chat. Unanimated it is a plain list of questions and answers beside the photo. */
 .skills__view {
-  --w: min(38vw, 620px, calc((max(100svh, 540px) - 210px) / 1.13)); /* the portrait */
+  --w: min(38vw, 620px, calc((max(100svh, 540px) - 210px) / 1.17)); /* the portrait */
   position: relative;
   overflow-x: clip;
   background-color: #ffe0ea;
@@ -576,20 +582,6 @@
   bottom: 28px;
   width: var(--w);
   transform-origin: 0 0;
-}
-
-.guide__her {
-  position: absolute;
-  inset: 0;
-}
-
-.guide canvas,
-.guide--live img {
-  visibility: hidden;
-}
-
-.guide--live canvas {
-  visibility: visible;
 }
 
 /* the travelling portrait takes the place of the still one */
@@ -779,7 +771,7 @@
   }
 
   .guide {
-    top: calc(136px + var(--w) * 0.13);
+    top: calc(136px + var(--w) * 0.05);
     right: auto;
     bottom: auto;
     left: calc(50% - var(--w) / 2);
@@ -788,7 +780,7 @@
   .skills__view .skills__track {
     width: auto;
     margin-inline: var(--gutter);
-    padding-top: calc(var(--w) * 1.13 + 24px);
+    padding-top: calc(var(--w) * 1.17 + 24px);
   }
 
   .motion .skills h2 {
@@ -805,7 +797,7 @@
   }
 
   .chat {
-    top: calc(142px + var(--w) * 1.13);
+    top: calc(142px + var(--w) * 1.17);
     -webkit-mask: linear-gradient(transparent, #000 5%);
     mask: linear-gradient(transparent, #000 5%);
   }
@@ -847,11 +839,11 @@
   }
 
   .guide {
-    top: calc(124px + var(--w) * 0.13);
+    top: calc(124px + var(--w) * 0.05);
   }
 
   .chat {
-    top: calc(128px + var(--w) * 1.13);
+    top: calc(128px + var(--w) * 1.17);
   }
 
   .skill__ask,
@@ -1274,23 +1266,26 @@
   overflow-wrap: anywhere;
 }
 
-.contact__her {
-  position: absolute;
-  z-index: -1;
-  right: 0;
-  bottom: 0;
-  width: min(32vw, 430px);
-  height: auto;
-  filter: saturate(0.82) brightness(1.06);
-}
-
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 28px;
-  max-width: 58%;
+  justify-content: space-between;
   margin-top: clamp(36px, 4vw, 60px);
+}
+
+@media (min-width: 1000px) {
+  .contact .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 60px;
+  }
+
+  .footer {
+    grid-column: 1 / -1;
+  }
 }
 
 .footer a {
@@ -1310,10 +1305,6 @@
   .project:last-child {
     grid-column: 1 / -1;
   }
-
-  .contact__her {
-    width: 30vw;
-  }
 }
 
 @media (max-width: 767px) {
@@ -1330,17 +1321,8 @@
     padding-bottom: 14px;
   }
 
-  .contact__her {
-    width: min(48vw, 270px);
-  }
-
   .footer {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    max-width: 42%;
-    min-height: calc(min(48vw, 270px) * 1.11 - 10px);
-    margin-top: 14px;
+    margin-top: 28px;
   }
 }
 
