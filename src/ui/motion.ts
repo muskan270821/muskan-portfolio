@@ -102,7 +102,11 @@ export function prepareHero(): () => void {
 /** Nearby letters lift, and drawings and buttons lean towards the cursor. */
 function pointer(): () => void {
   const ease = { duration: 0.9, ease: 'power3' };
-  const herX = gsap.quickTo('.hero__her', 'x', ease);
+  const her = one('.hero__her');
+  gsap.set(her, { transformPerspective: 1000, transformOrigin: '50% 100%' });
+  const herX = gsap.quickTo(her, 'x', ease);
+  // There is no photo of her facing left, so on that side the whole portrait turns in 3D.
+  const herTurn = gsap.quickTo(her, 'rotationY', ease);
   const haloX = gsap.quickTo('.hero__halo', 'x', { duration: 1.4, ease: 'power3' });
   const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
@@ -111,7 +115,10 @@ function pointer(): () => void {
 
   on(one('.hero__frame'), 'pointermove', (event) => {
     const x = event.clientX / innerWidth - 0.5;
-    herX(x * 14);
+    const centre = her.offsetLeft + her.offsetWidth * 0.51;
+    const side = event.clientX < centre ? (event.clientX - centre) / centre : (event.clientX - centre) / (innerWidth - centre);
+    herX(side * (side < 0 ? 34 : 10));
+    herTurn(side * (side < 0 ? 24 : 7));
     haloX(x * -30);
     const boxes = letters.map(({ el }) => el.getBoundingClientRect());
     letters.forEach(({ lift }, i) => {
@@ -121,7 +128,11 @@ function pointer(): () => void {
       lift(inName ? -18 * Math.max(0, 1 - far) : 0);
     });
   });
-  on(one('.hero__frame'), 'pointerleave', () => letters.forEach(({ lift }) => lift(0)));
+  on(one('.hero__frame'), 'pointerleave', () => {
+    letters.forEach(({ lift }) => lift(0));
+    herX(0);
+    herTurn(0);
+  });
 
   const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
     on(el, 'pointermove', (event) => {
