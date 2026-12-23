@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { badge } from './badge';
+import { follow, glide, MOUSE } from './glide';
 import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
@@ -22,7 +23,7 @@ export function startMotion(): void {
       motion: '(prefers-reduced-motion: no-preference)',
       wide: '(min-width: 768px)',
       phone: PHONE, // read through sheet(); listed so everything is rebuilt when it changes
-      mouse: '(hover: hover) and (pointer: fine)',
+      mouse: MOUSE,
     },
     ({ conditions }) => {
       if (!conditions?.motion) return;
@@ -43,10 +44,12 @@ export function startMotion(): void {
       drawings();
       finale();
       headlines();
+      const removeGlide = conditions.mouse ? glide() : undefined;
       const removeDot = conditions.mouse ? dot() : undefined;
       const removePointer = conditions.mouse ? pointer() : undefined;
 
       return () => {
+        removeGlide?.();
         removeDot?.();
         removePointer?.();
         removeTrail();
@@ -75,7 +78,7 @@ function hero(wide: boolean): void {
       scrollTrigger: {
         trigger: '.hero__frame',
         pin: true,
-        scrub: 0.6,
+        scrub: follow(0.6),
         start: 'top top',
         end: () => `+=${innerHeight * (wide ? 1.3 : 0.85)}`,
         invalidateOnRefresh: true,
@@ -151,7 +154,7 @@ function pitch(): void {
   const text = one('.pitch p');
   const { words } = SplitText.create(text, { type: 'words', aria: 'none' });
   gsap
-    .timeline({ scrollTrigger: { trigger: '.pitch', start: () => (sheet() ? 'top 90%' : 'top 55%'), end: () => `+=${innerHeight * (sheet() ? 0.62 : 1.25)}`, scrub: 0.5, invalidateOnRefresh: true } })
+    .timeline({ scrollTrigger: { trigger: '.pitch', start: () => (sheet() ? 'top 90%' : 'top 55%'), end: () => `+=${innerHeight * (sheet() ? 0.62 : 1.25)}`, scrub: follow(0.5), invalidateOnRefresh: true } })
     .from(words, {
       yPercent: (i) => 160 + (i % 3) * 90,
       rotation: (i) => (i % 2 ? 14 : -11),
@@ -173,7 +176,7 @@ function ribbons(selector: string): void {
       {
         x: () => (i ? 0 : -innerWidth * 0.6),
         ease: 'none',
-        scrollTrigger: { trigger: ribbon, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: ribbon, start: 'top bottom', end: 'bottom top', scrub: follow(0.6), invalidateOnRefresh: true },
       },
     );
   });
@@ -224,7 +227,7 @@ function guide(): () => void {
         trigger: '#services',
         start: () => (wide() ? 'top 80%' : 'top 62%'),
         end: 'top top',
-        scrub: 0.3,
+        scrub: follow(0.3),
         invalidateOnRefresh: true,
       },
     })
@@ -245,7 +248,7 @@ function finale(): void {
   gsap.fromTo(
     '.faq__mark',
     { rotation: -28, yPercent: 20 },
-    { rotation: 24, yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.faq', start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+    { rotation: 24, yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.faq', start: 'top bottom', end: 'bottom top', scrub: follow(0.6) } },
   );
   gsap.from('.faq details', {
     y: 70,
@@ -285,17 +288,20 @@ function skills(): () => void {
   const last = panels.length - 1;
 
   let shown = -1;
+  const nears: string[] = [];
   const at = { service: 0 };
   const turn = () => {
     // Each service rests at the front for a while, then the wheel moves on to the next one.
     const step = Math.min(last, Math.floor(at.service));
-    const t = Math.max(0, Math.min(1, (at.service - step - 0.55) / 0.45));
+    const t = Math.max(0, Math.min(1, (at.service - step - 0.42) / 0.58));
     const now = step === last ? last : step + t * t * (3 - 2 * t);
     wheel.style.setProperty('--turn', now.toFixed(4));
     items.forEach((item, i) => {
       const away = Math.abs(i - now) % items.length;
-      const near = Math.max(0, 1 - Math.min(away, items.length - away));
-      item.style.setProperty('--near', near.toFixed(3));
+      const near = Math.max(0, 1 - Math.min(away, items.length - away)).toFixed(3);
+      if (near === nears[i]) return;
+      nears[i] = near;
+      item.style.setProperty('--near', near);
     });
     const front = Math.round(now);
     if (front === shown) return;
@@ -313,9 +319,9 @@ function skills(): () => void {
     scrollTrigger: {
       trigger: view,
       pin: true,
-      scrub: 0.4,
+      scrub: follow(0.4),
       start: 'top top',
-      end: () => `+=${innerHeight * 6}`,
+      end: () => `+=${innerHeight * 4.6}`,
       invalidateOnRefresh: true,
     },
   });
@@ -379,11 +385,11 @@ function process(wide: boolean): () => void {
   gsap.fromTo(
     path,
     { strokeDasharray: '1000 1000', strokeDashoffset: 1000 },
-    { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: trail, start: 'top 70%', end: 'bottom 95%', scrub: 0.5 } },
+    { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: trail, start: 'top 70%', end: 'bottom 95%', scrub: follow(0.5) } },
   );
   steps.forEach((step, i) => {
     const side = i % 2 ? -1 : 1;
-    const scrub = { trigger: step, start: 'top 92%', end: 'center 58%', scrub: 0.5 };
+    const scrub = { trigger: step, start: 'top 92%', end: 'center 58%', scrub: follow(0.5) };
     gsap.from(one('.step__text', step), { x: side * innerWidth * (wide ? 0.22 : 0.1), opacity: 0, ease: 'power2.out', scrollTrigger: scrub });
     gsap.from(one('.step__art', step), { rotation: side * -24, scale: 0.55, ease: 'power2.out', scrollTrigger: scrub });
     gsap.fromTo(
@@ -409,7 +415,7 @@ function journey(): void {
     gsap.fromTo(
       one('.stop__when', stop),
       { '--fill': '0%' },
-      { '--fill': '100%', ease: 'none', scrollTrigger: { trigger: stop, start: 'top 85%', end: 'center 55%', scrub: 0.3 } },
+      { '--fill': '100%', ease: 'none', scrollTrigger: { trigger: stop, start: 'top 85%', end: 'center 55%', scrub: follow(0.3) } },
     );
     gsap.from(one('div', stop), {
       y: 50,
@@ -432,7 +438,7 @@ function numbers(): () => void {
     gsap.from(row, {
       x: () => (i % 2 ? 1 : -1) * innerWidth * 0.55,
       ease: 'power2.out',
-      scrollTrigger: { trigger: row, start: 'top bottom', end: 'top 45%', scrub: 0.5, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: row, start: 'top bottom', end: 'top 45%', scrub: follow(0.5), invalidateOnRefresh: true },
     });
     gsap.to(count, {
       value: target,

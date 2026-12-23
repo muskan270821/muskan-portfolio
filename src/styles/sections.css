@@ -1214,8 +1214,24 @@
   stroke-linejoin: round;
 }
 
-.rail__line .rail__fill {
+.rail__fill path {
   stroke: var(--red);
+}
+
+/* Its right edge is the tip of the filled line; the line inside moves the other way */
+.rail__fill {
+  position: absolute;
+  top: -40px;
+  right: 100%;
+  width: 200vw;
+  height: calc(var(--rail) + var(--step) + 80px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rail__fill .rail__line {
+  top: 40px;
+  left: 100%;
 }
 
 .rail__dot {

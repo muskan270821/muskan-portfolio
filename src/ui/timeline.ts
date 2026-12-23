@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { follow } from './glide';
 
 /**
  * Selected work as a curved timeline. Scrolling (or the two arrows) moves it sideways; the thin line
@@ -15,12 +16,14 @@ export function rail(mouse: boolean): () => void {
     const frame = card.querySelector<HTMLElement>('.project__image')!;
     return { frame, img: frame.querySelector('img')! };
   });
-  track.insertAdjacentHTML('afterbegin', '<svg class="rail__line" aria-hidden="true"><path/><path class="rail__fill"/></svg>');
+  track.insertAdjacentHTML('afterbegin', '<svg class="rail__line" aria-hidden="true"><path/></svg><div class="rail__fill" aria-hidden="true"><svg class="rail__line"><path/></svg></div>');
   const line = track.firstElementChild as SVGSVGElement;
-  const [base, path] = Array.from(line.querySelectorAll('path'));
+  // The filled line slides out from under the edge of its box, which costs no repainting.
+  const fill = line.nextElementSibling as HTMLElement;
+  const filled = fill.firstElementChild as SVGSVGElement;
   const dots = cards.map(() => document.createElement('i'));
   dots.forEach((dot) => (dot.className = 'rail__dot'));
-  line.after(...dots);
+  fill.after(...dots);
   const arrows = document.createElement('div');
   arrows.className = 'rail__arrows';
   arrows.innerHTML = ['Previous project', 'Next project']
@@ -31,7 +34,6 @@ export function rail(mouse: boolean): () => void {
 
   let shift = 0; // how far the rail travels
   let offset = 0;
-  let drawn: { x: number; length: number }[] = []; // how much line lies left of each x
   let spots: { left: number; width: number }[] = [];
 
   /** The line runs level over every card, which hangs from its dot, and swings up through each gap. */
@@ -57,22 +59,14 @@ export function rail(mouse: boolean): () => void {
     points.push({ x: Math.max(last.x + gap, wide + 100), y: last.y });
     let d = '';
     let i = 1;
-    let length = 0;
-    let before = points[0];
-    drawn = [];
     for (let x = points[0].x; x <= points[points.length - 1].x; x += 6) {
       while (i < points.length - 1 && points[i].x < x) i++;
       const a = points[i - 1];
       const b = points[i];
       const y = a.y + (b.y - a.y) * smooth(clamp(0, 1, (x - a.x) / (b.x - a.x)));
-      length += Math.hypot(x - before.x, y - before.y);
-      before = { x, y };
-      drawn.push({ x, length });
       d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
     }
-    base.setAttribute('d', d);
-    path.setAttribute('d', d);
-    path.style.strokeDasharray = `${length} ${length + 400}`;
+    for (const svg of [line, filled]) svg.firstElementChild!.setAttribute('d', d);
     shift = Math.max(0, wide - innerWidth);
   };
 
@@ -100,8 +94,8 @@ export function rail(mouse: boolean): () => void {
     }
     // The filled part starts at the middle of the screen and leaves it at the end.
     const tip = offset + innerWidth * (0.52 + 0.55 * progress);
-    const reach = drawn.find(({ x }) => x >= tip) ?? drawn[drawn.length - 1];
-    path.style.strokeDashoffset = String(drawn[drawn.length - 1].length - reach.length);
+    fill.style.transform = `translate3d(${tip}px,0,0)`;
+    filled.style.transform = `translate3d(${-tip}px,0,0)`;
     back.setAttribute('aria-disabled', String(progress < 0.01));
     next.setAttribute('aria-disabled', String(progress > 0.99));
     cards.forEach((card, i) => {
@@ -125,7 +119,7 @@ export function rail(mouse: boolean): () => void {
     scrollTrigger: {
       trigger: view,
       pin: true,
-      scrub: 0.5,
+      scrub: follow(0.5),
       start: 'top top',
       end: () => `+=${Math.max(shift * 1.25, innerHeight)}`,
       onRefreshInit: build,
@@ -144,7 +138,8 @@ export function rail(mouse: boolean): () => void {
   const onArrow = (event: Event) => {
     const step = event.currentTarget === next ? 1 : -1;
     const stops = spots.map(({ left, width }) => clamp(0, shift, left + width / 2 - innerWidth / 2));
-    const index = step > 0 ? stops.findIndex((stop) => stop > offset + 20) : stops.filter((stop) => stop < offset - 20).length - 1;
+    const near = Math.min(spots[0].width, innerWidth) * 0.25; // this close counts as already there
+    const index = step > 0 ? stops.findIndex((stop) => stop > offset + near) : stops.filter((stop) => stop < offset - near).length - 1;
     if (index >= 0) goTo(index, 'smooth');
   };
   back.addEventListener('click', onArrow);
@@ -160,6 +155,7 @@ export function rail(mouse: boolean): () => void {
     gsap.ticker.remove(lean);
     track.removeEventListener('focusin', onFocus);
     line.remove();
+    fill.remove();
     dots.forEach((dot) => dot.remove());
     arrows.remove();
     track.removeAttribute('style');

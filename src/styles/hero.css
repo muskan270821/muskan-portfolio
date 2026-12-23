@@ -15,9 +15,8 @@
   padding-inline: 26px 11px;
   border: 1px solid rgb(255 255 255 / 0.8);
   border-radius: 33px;
-  background: rgb(255 250 251 / 0.9);
+  background: rgb(255 250 251 / 0.97); /* no blur behind it: that would be redrawn on every scrolled frame */
   box-shadow: 0 14px 40px -16px rgb(201 42 112 / 0.3);
-  backdrop-filter: blur(14px) saturate(1.5);
   pointer-events: auto;
 }
 
