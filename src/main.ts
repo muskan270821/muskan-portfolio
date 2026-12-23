@@ -11,6 +11,12 @@ import { prepareHero, startMotion } from './ui/motion';
 import { setUpMenu, trackSections } from './ui/nav';
 import { paintSilk } from './ui/silk';
 
+// With the preloader the page opens at the top, also after a reload further down.
+if (document.documentElement.classList.contains('loading') && !location.hash) {
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+}
+
 trackSections();
 setUpMenu();
 startMotion();

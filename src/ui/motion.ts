@@ -74,6 +74,7 @@ const sheet = () => matchMedia(PHONE).matches;
 function hero(wide: boolean): void {
   gsap
     .timeline({
+      id: 'hero',
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: '.hero__frame',
@@ -84,10 +85,10 @@ function hero(wide: boolean): void {
         invalidateOnRefresh: true,
       },
     })
-    .to('.letters i', { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
-    .to('.hero__name em', { autoAlpha: 0, duration: 0.4 }, 0)
-    .to('.hero__right', sheet() ? {} : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
-    .to('.hero__her, .hero__halo', { scale: 1.16, duration: 1.8 }, 0)
+    .fromTo('.letters i', { x: 0 }, { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
+    .fromTo('.hero__name em', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, 0)
+    .fromTo('.hero__right', { y: 0, autoAlpha: 1 }, sheet() ? { y: 0, autoAlpha: 1, duration: 0.7 } : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
+    .fromTo('.hero__her, .hero__halo', { scale: 1 }, { scale: 1.16, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
       { clipPath: 'circle(0% at 30% 72%)' },
@@ -105,12 +106,18 @@ export function prepareHero(): () => void {
   if (!document.documentElement.classList.contains('loading') || location.hash) return () => undefined;
   const entrance = gsap
     .timeline({ paused: true, defaults: { duration: 1.1, ease: 'expo.out' } })
-    .from('.hero__halo', { scale: 0, duration: 1.5 }, 0)
+    .fromTo('.hero__halo', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(90% at 50% 50%)', duration: 1.5, clearProps: 'clipPath' }, 0)
     .from('.letters i', { yPercent: 125, stagger: 0.06, duration: 1.2 }, 0.1)
     .from('.hero__her', { yPercent: 105, duration: 1.4 }, 0.25)
-    .from('.hero__name em', { x: -40, opacity: 0, clearProps: 'transform' }, 0.75)
+    .fromTo('.hero__name em', { x: -40, opacity: 0 }, { x: 0, opacity: 1, visibility: 'inherit', clearProps: 'transform' }, 0.75)
     .from('.hero__role, .hero__bio, .hero .actions', { y: 40, opacity: 0, stagger: 0.1, clearProps: 'all' }, 0.8)
     .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.6);
+  // Someone may scroll while this plays: afterwards the scroll animation has the last word.
+  entrance.eventCallback('onComplete', () => {
+    const scroll = gsap.getById('hero') as gsap.core.Timeline | undefined;
+    const time = scroll?.time() ?? 0;
+    if (time) scroll!.time(0, true).time(time, true);
+  });
   return () => entrance.play();
 }
 
