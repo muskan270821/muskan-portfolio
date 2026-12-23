@@ -6,22 +6,22 @@ import poses from '../assets/hero-poses.webp';
  * and straight ahead when the cursor is on her face. Head and eyes turn together, shoulders,
  * headphones and laptop stay still.
  *
- * `hero-poses.webp` holds a photo of the head for each look. `hero-paths.png` says for every spot
- * of the front photo where it ends up in that pose (top half) and the other way round (bottom half),
- * so the graphics card can draw any moment of the turn.
+ * `hero-paths.png` says for every spot of the front photo where it goes in each look (top half). To
+ * the left and right that is all: the same photo, turned like a ball, so hair and ear stay the same.
+ * Up and down have a photo of their own in `hero-poses.webp`, with the paths back in the bottom half.
  */
 const LOOKS = ['left', 'right', 'up', 'down'] as const;
 type Look = (typeof LOOKS)[number];
-/** The longest path in each pose, in pixels, and how quickly the one photo takes over from the other. */
-const REACH: Record<Look, number> = { left: 55, right: 109, up: 37, down: 37 };
-const CHANGE: Record<Look, number> = { left: 3, right: 9, up: 3, down: 3 };
+/** The longest path in each look, in pixels. CHANGE is how quickly the one photo takes over from the other. */
+const REACH: Record<Look, number> = { left: 80, right: 74, up: 37, down: 37 };
+const CHANGE = 3;
 
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform sampler2D photo, poses, paths;
 uniform vec2 size;
-uniform float pose, turn, reach, change;
+uniform float pose, turn, reach;
 const vec2 PART = vec2(600., 640.); // the part of the photo that moves
 const vec2 AT = vec2(300., 0.);
 
@@ -43,9 +43,13 @@ void main() {
     b = -(1. - turn) * path(q + b, 1.);
   }
   vec4 front = texture2D(photo, (p + a) / size);
+  if (pose < 1.5) {
+    gl_FragColor = front;
+    return;
+  }
   vec2 r = clamp(q + b, vec2(1.), PART - 1.);
-  vec4 turned = texture2D(poses, vec2(pose * 604. + r.x, r.y) / vec2(2412., 640.));
-  gl_FragColor = mix(front, turned, smoothstep(0., 1., (turn - .5) * change + .5));
+  vec4 turned = texture2D(poses, vec2((pose - 2.) * 604. + r.x, r.y) / vec2(1204., 640.));
+  gl_FragColor = mix(front, turned, smoothstep(0., 1., (turn - .5) * ${CHANGE}. + .5));
 }`;
 
 /** Where her face is in the photo, as a share of its width and height. */
@@ -125,7 +129,7 @@ export async function startGaze(): Promise<void> {
   });
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(uniform('size'), canvas.width, canvas.height);
-  const at = { pose: uniform('pose'), turn: uniform('turn'), reach: uniform('reach'), change: uniform('change') };
+  const at = { pose: uniform('pose'), turn: uniform('turn'), reach: uniform('reach') };
 
   const touch = matchMedia('(hover: none)').matches;
   // One line runs from the look she leaves (below 0), past the front (0), to the look she goes to (1).
@@ -144,7 +148,6 @@ export async function startGaze(): Promise<void> {
     const look = turn.now < 0 ? from : to;
     gl.uniform1f(at.pose, LOOKS.indexOf(look));
     gl.uniform1f(at.reach, REACH[look]);
-    gl.uniform1f(at.change, CHANGE[look]);
     gl.uniform1f(at.turn, Math.min(1, Math.abs(turn.now)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
