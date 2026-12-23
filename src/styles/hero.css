@@ -99,6 +99,7 @@
 
 .letters i {
   display: inline-block;
+  transform-origin: 50% 96%; /* they grow upwards from the line they stand on */
   font-style: normal;
 }
 
@@ -111,7 +112,7 @@
   line-height: 1;
 }
 
-/* Portrait that turns towards the cursor (src/ui/gaze.ts). She sits in the circle: its lower half
+/* She sits in the circle: its lower half
    crops the photo and her head rises out of the top. */
 .hero__frame {
   --d: min(48vw, 74svh, 860px); /* the circle */
@@ -143,23 +144,13 @@
   border-radius: 0 0 calc(var(--d) / 2) calc(var(--d) / 2);
 }
 
-.hero__her img,
-.hero__her canvas {
+.hero__her img {
   position: absolute;
   bottom: calc(var(--sink) * -1);
   left: calc(50% - var(--d) * var(--zoom) * 0.485); /* her face in the middle */
   width: calc(var(--d) * var(--zoom));
   max-width: none;
   height: auto;
-}
-
-.hero__her canvas,
-.hero__her--live img {
-  visibility: hidden;
-}
-
-.hero__her--live canvas {
-  visibility: visible;
 }
 
 .hero__right {

@@ -5,7 +5,6 @@ import './styles/base.css';
 import './styles/loader.css';
 import './styles/hero.css';
 import './styles/sections.css';
-import { startGaze } from './ui/gaze';
 import { runLoader } from './ui/loader';
 import { prepareHero, startMotion } from './ui/motion';
 import { setUpMenu, trackSections } from './ui/nav';
@@ -25,8 +24,4 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll<HTMLCanvasElement>('.silk').forEach((canvas) => paintSilk(canvas, still));
 
 const enterHero = prepareHero();
-void runLoader().then(() => {
-  enterHero();
-  // Her head starts to follow the cursor once the entrance has played.
-  if (!still) setTimeout(() => void startGaze(), 1500);
-});
+void runLoader().then(enterHero);

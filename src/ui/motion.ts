@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { badge } from './badge';
 import { follow, glide, MOUSE } from './glide';
+import { elasticName } from './letters';
 import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
@@ -32,6 +33,7 @@ export function startMotion(): void {
 
       // Pinned sections first and in page order, so later triggers measure correctly.
       hero(wide);
+      const removeName = elasticName(Boolean(conditions.mouse));
       pitch();
       ribbons('.ribbon--tools');
       const removeGuide = guide();
@@ -49,6 +51,7 @@ export function startMotion(): void {
       const removePointer = conditions.mouse ? pointer() : undefined;
 
       return () => {
+        removeName();
         removeGlide?.();
         removeDot?.();
         removePointer?.();
@@ -121,25 +124,11 @@ export function prepareHero(): () => void {
   return () => entrance.play();
 }
 
-/** Nearby letters lift, and drawings and buttons lean towards the cursor. */
+/** Buttons lean towards the cursor. */
 function pointer(): () => void {
-  const letters = all('.letters i').map((el) => ({ el, lift: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' }) }));
   const stop = new AbortController();
   const on = (el: HTMLElement, type: string, fn: (event: PointerEvent) => void) =>
     el.addEventListener(type, fn as EventListener, { signal: stop.signal, passive: true });
-
-  on(one('.hero__frame'), 'pointermove', (event) => {
-    const boxes = letters.map(({ el }) => el.getBoundingClientRect());
-    letters.forEach(({ lift }, i) => {
-      const box = boxes[i];
-      const far = Math.abs(event.clientX - (box.left + box.width / 2)) / (innerWidth * 0.16);
-      const inName = event.clientY < box.bottom + 60;
-      lift(inName ? -18 * Math.max(0, 1 - far) : 0);
-    });
-  });
-  on(one('.hero__frame'), 'pointerleave', () => {
-    letters.forEach(({ lift }) => lift(0));
-  });
 
   const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
     on(el, 'pointermove', (event) => {
