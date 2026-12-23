@@ -115,7 +115,7 @@
    crops the photo and her head rises out of the top. */
 .hero__frame {
   --d: min(48vw, 74svh, 860px); /* the circle */
-  --zoom: 1; /* width of the photo, in circles */
+  --zoom: 1.35; /* width of the photo, in circles */
   --sink: calc(var(--d) * -0.17); /* how far the photo starts above the bottom of the circle */
   --mid: clamp(200px, 29vw, 560px);
 }
@@ -147,8 +147,8 @@
 .hero__her canvas {
   position: absolute;
   bottom: calc(var(--sink) * -1);
-  left: calc(50% - var(--d) * var(--zoom) * 0.505);
-  width: calc(var(--d) * var(--zoom) * 1.01);
+  left: calc(50% - var(--d) * var(--zoom) * 0.485); /* her face in the middle */
+  width: calc(var(--d) * var(--zoom));
   max-width: none;
   height: auto;
 }
@@ -406,8 +406,8 @@
     --base: 178px;
     --w: max(104vw, min(160vw, (100svh - 420px) * 1.24));
     --d: calc(var(--w) * 0.6);
-    --zoom: 1.3;
-    --sink: calc(var(--d) * 0.19);
+    --zoom: 1.5;
+    --sink: calc(var(--d) * 0.035);
     height: 100svh;
     min-height: 560px;
   }
@@ -481,8 +481,8 @@
     --room: calc(max(100svh, 560px) - var(--base) + 36px - 92px - var(--name) * 1.02); /* left for the photo */
     --d: clamp(108vw, calc(var(--room) / 0.868), 142vw);
     --tall: min(calc(var(--d) * 0.868), var(--room));
-    --zoom: 1;
-    --sink: calc(var(--d) * 1.018 - var(--tall));
+    --zoom: 1.35;
+    --sink: calc(var(--d) * 1.03 - var(--tall));
   }
 
   .hero__name {

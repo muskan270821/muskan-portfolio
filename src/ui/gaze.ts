@@ -1,20 +1,35 @@
 /**
- * The hero portrait turns its head towards the visitor's cursor: left, front or right. The body and
- * the laptop stay still, and the eyes always travel with the head.
+ * The hero portrait turns its head towards the visitor's cursor: left, right, up or down, and to the
+ * front when the cursor is on her face. Shoulders and laptop stay still, and the eyes always travel
+ * with the head.
  *
- * `hero-looks.webp` holds the frames in order, from furthest left to furthest right.
+ * `hero-looks.webp` holds only the part that moves: first the front, then the frames that lead from
+ * the front to each side.
  */
-const COLUMNS = 8;
-const CELL = { width: 720, height: 625, gap: 4 };
-/** Frames where the head may rest. The ones in between are only passed through. */
-const LEFT = { near: 4, far: 0 };
-const FRONT = 20;
-const RIGHT = { near: 29, far: 31 };
-/** Without a mouse she looks around by herself. */
-const TOUR = [RIGHT.far, FRONT, LEFT.far, FRONT];
+const COLUMNS = 7;
+const CELL = { x: 300, y: 0, width: 600, height: 640, gap: 4, edge: 6 };
+const SIDES = {
+  left: { first: 1, frames: 7 },
+  right: { first: 8, frames: 11 },
+  up: { first: 19, frames: 7 },
+  down: { first: 26, frames: 7 },
+};
+type Side = keyof typeof SIDES;
+type Look = { side: Side; turn: number }; // turn: 0 is the front, 1 is all the way
 
-const FOLLOW_PER_SECOND = 16;
-const TURN_TIME = 420;
+/** Where her face is in the photo, as a share of its width and height. */
+const FACE = { x: 0.485, y: 0.29 };
+/** Without a mouse she looks around by herself. */
+const TOUR: Look[] = [
+  { side: 'right', turn: 1 },
+  { side: 'right', turn: 0 },
+  { side: 'left', turn: 1 },
+  { side: 'left', turn: 0 },
+  { side: 'up', turn: 1 },
+  { side: 'up', turn: 0 },
+];
+
+const TOP_SPEED = 4.4; // full turns per second
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export async function startGaze(): Promise<void> {
@@ -34,37 +49,26 @@ export async function startGaze(): Promise<void> {
   const paint = (frame: number) => {
     if (frame === painted) return;
     painted = frame;
-    const { width, height, gap } = CELL;
-    const column = frame % COLUMNS;
-    const row = Math.floor(frame / COLUMNS);
-    context.clearRect(0, 0, width, height);
-    context.drawImage(sheet, column * (width + gap), row * (height + gap), width, height, 0, 0, width, height);
+    const { x, y, width, height, gap, edge } = CELL;
+    const left = (frame % COLUMNS) * (width + gap);
+    const top = Math.floor(frame / COLUMNS) * (height + gap);
+    // The outermost pixels are left alone: compression makes them bleed, which would draw a thin line.
+    const wide = width - edge * 2;
+    const tall = height - edge;
+    context.clearRect(x + edge, y, wide, tall);
+    context.drawImage(sheet, left + edge, top, wide, tall, x + edge, y, wide, tall);
   };
 
   const touch = matchMedia('(hover: none)').matches;
-  let now = FRONT;
-  let goal = FRONT; // the frame she wants to be on
-  let side = 0; // -1 left, 0 front, 1 right
-  let wanted = 0;
-  let wantedAt = 0;
-  let aim = 0; // how far right of her face the cursor is, as a share of the window
+  let side: Side = 'right';
+  let turn = 0;
+  let speed = 0;
+  let goal: Look = { side: 'right', turn: 0 };
   let last = performance.now();
   let tourAt = last + 1800;
   let tour = 0;
-  let turning: { from: number; to: number; at: number; time: number } | null = null;
   let visible = false;
   let request = 0;
-
-  const settle = () => {
-    let spot = FRONT;
-    if (side < 0) spot = LEFT.near + clamp((-aim - 0.08) / 0.12, 0, 1) * (LEFT.far - LEFT.near);
-    if (side > 0) spot = RIGHT.near + clamp((aim - 0.2) / 0.3, 0, 1) * (RIGHT.far - RIGHT.near);
-    // A small dead zone, so the head holds still when the hand only trembles.
-    if (side === 0 || Math.abs(spot - goal) > 0.6) goal = Math.round(spot);
-  };
-  const turn = (time: number) => {
-    turning = { from: now, to: goal, at: time, time: TURN_TIME * (Math.abs(goal - now) > FRONT + 4 ? 1.4 : 1) };
-  };
 
   const loop = (time: number) => {
     request = requestAnimationFrame(loop);
@@ -73,46 +77,55 @@ export async function startGaze(): Promise<void> {
     if (touch && time > tourAt) {
       goal = TOUR[tour++ % TOUR.length];
       tourAt = time + 2000;
-      turn(time);
     }
-    if (!touch && !turning && wanted !== side && time - wantedAt > 70) {
-      side = wanted;
-      settle();
-      turn(time);
+    // From one side to another the head passes the front, in one movement that starts and ends softly.
+    const across = side !== goal.side;
+    const left = across ? turn + goal.turn : Math.abs(goal.turn - turn);
+    if (left < 0.004) {
+      turn = goal.turn;
+      speed = 0;
+    } else {
+      speed = Math.min(speed + 22 * seconds, TOP_SPEED, 0.25 + left * 8);
+      const step = Math.min(left, speed * seconds);
+      if (!across) turn += Math.sign(goal.turn - turn) * step;
+      else if (step < turn) turn -= step;
+      else {
+        turn = step - turn;
+        side = goal.side;
+      }
     }
-    if (turning) {
-      // One smooth pass that always finishes, so she never rests half-way.
-      const t = Math.min(1, (time - turning.at) / turning.time);
-      now = turning.from + (turning.to - turning.from) * (t * t * (3 - 2 * t));
-      if (t === 1) turning = null;
-    } else if (now !== goal) {
-      const step = FOLLOW_PER_SECOND * seconds;
-      now = Math.abs(goal - now) <= step ? goal : now + Math.sign(goal - now) * step;
-    }
-    paint(Math.round(now));
+    const frame = Math.round(turn * SIDES[side].frames);
+    paint(frame ? SIDES[side].first + frame - 1 : 0);
   };
 
   const look = (event: PointerEvent) => {
     if (!visible || touch) return;
-    const area = box.getBoundingClientRect();
-    aim = (event.clientX - (area.left + area.width / 2)) / innerWidth;
+    const photo = canvas.getBoundingClientRect();
+    const x = event.clientX - (photo.left + photo.width * FACE.x);
+    const y = event.clientY - (photo.top + photo.height * FACE.y);
+    const far = Math.hypot(x, y) / photo.width;
     // It takes more to start a turn than to keep one, so the head never dithers.
-    const next = aim > (wanted > 0 ? 0.07 : 0.11) ? 1 : aim < (wanted < 0 ? -0.035 : -0.06) ? -1 : 0;
-    if (next !== wanted) {
-      wanted = next;
-      wantedAt = performance.now();
+    if (far < (goal.turn ? 0.09 : 0.12)) {
+      goal = { side: goal.side, turn: 0 };
+      return;
     }
-    if (side) settle();
+    const angle = (Math.atan2(y, x) * 180) / Math.PI; // 0 is right, 90 is down
+    const within = (to: Side, from: number, until: number) => {
+      const extra = goal.turn && goal.side === to ? 7 : 0;
+      return angle > from - extra && angle < until + extra;
+    };
+    const to: Side = within('down', 58, 125) ? 'down' : within('up', -112, -38) ? 'up' : Math.abs(angle) < 90 ? 'right' : 'left';
+    // Close by she turns a little less than for something far away.
+    goal = { side: to, turn: 0.76 + 0.24 * clamp((far - 0.12) / 0.3, 0, 1) };
   };
   const rest = () => {
-    wanted = 0;
-    wantedAt = performance.now();
+    goal = { side: goal.side, turn: 0 };
   };
   addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest);
 
   context.drawImage(body, 0, 0, canvas.width, canvas.height);
-  paint(FRONT);
+  paint(0);
   box.classList.add('hero__her--live');
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
