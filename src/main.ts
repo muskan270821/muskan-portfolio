@@ -21,6 +21,6 @@ document.querySelectorAll<HTMLCanvasElement>('.silk').forEach((canvas) => paintS
 const enterHero = prepareHero();
 void runLoader().then(() => {
   enterHero();
-  // The sheet of looks is large, so unpack it once the entrance has played.
+  // Her head starts to follow the cursor once the entrance has played.
   if (!still) setTimeout(() => void startGaze(), 1500);
 });

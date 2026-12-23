@@ -87,9 +87,9 @@
   bottom: 0;
   left: 50%;
   width: auto;
-  height: min(76svh, 84vw);
+  height: min(76svh, 70vw);
   max-width: none;
-  margin-left: calc(min(76svh, 84vw) * -0.55);
+  margin-left: calc(min(76svh, 70vw) * -0.63); /* her face in the middle */
   opacity: 0;
   transform: translateY(60px);
 }
@@ -106,8 +106,8 @@
 
   .loader__her {
     bottom: 120px;
-    height: 104vw;
-    margin-left: -57vw;
+    height: 100vw;
+    margin-left: -63vw;
     -webkit-mask: linear-gradient(#000 86%, transparent);
     mask: linear-gradient(#000 86%, transparent);
   }

@@ -153,12 +153,13 @@
   height: auto;
 }
 
-.hero__her .hero__sheet {
+.hero__her canvas,
+.hero__her--live img {
   visibility: hidden;
 }
 
-.hero__her--live img {
-  visibility: hidden;
+.hero__her--live canvas {
+  visibility: visible;
 }
 
 .hero__right {
