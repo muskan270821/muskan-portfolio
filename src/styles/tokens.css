@@ -1,16 +1,16 @@
 :root {
   /* colour */
-  --paper: #fff5f8;
-  --ink: #1a1014;
-  --red: #c92a70; /* accent text and thin lines */
-  --pink: #ff9dc3; /* filled buttons and badges, always with ink text */
-  --flood: linear-gradient(#ffd3e2, #ffbdd4);
-  --cream: linear-gradient(140deg, #fff, #ffdfea 70%);
-  --candy: linear-gradient(140deg, #ffc4da, #ffa6c8);
-  --petal: linear-gradient(140deg, #ffece2, #ffd2df 75%);
-  --grey: #5e5e64;
-  --mist: #ffdfe9;
-  --rule: rgb(26 16 20 / 0.16);
+  --paper: #fdf7f1;
+  --ink: #151311;
+  --red: #aa0c5a; /* berry: main buttons, accent text and thin lines */
+  --stone: #c9b9a8; /* stone: quiet fills, always with ink text */
+  --flood: linear-gradient(#e4dbd2, #d9ccbf);
+  --cream: linear-gradient(140deg, #ffffff, #ebe4dc 70%);
+  --candy: linear-gradient(140deg, #ddd1c5, #cebead);
+  --petal: linear-gradient(140deg, #f5ebdd, #e3dad0 75%);
+  --grey: #514a4c;
+  --mist: #eae4dc;
+  --rule: rgb(21 19 17 / 0.16);
 
   /* space */
   --gutter: clamp(20px, 5vw, 80px);

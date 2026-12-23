@@ -43,15 +43,15 @@
   width: calc(var(--card) * 0.105);
   height: calc(var(--drop) + 80px + var(--pull));
   margin-left: calc(var(--card) * -0.0525);
-  background: linear-gradient(90deg, #a81d59, var(--red) 22%, #e8559a 50%, var(--red) 78%, #a81d59);
+  background: linear-gradient(90deg, #8d0249, var(--red) 22%, #c73a73 50%, var(--red) 78%, #8d0249);
 }
 
 .badge__card {
   position: relative;
   padding: calc(var(--card) * 0.13) calc(var(--card) * 0.07) calc(var(--card) * 0.07);
   border-radius: calc(var(--card) * 0.08);
-  background: #fff;
-  box-shadow: 0 30px 60px -24px rgb(168 29 89 / 0.45), 0 2px 6px rgb(26 16 20 / 0.08);
+  background: #ffffff;
+  box-shadow: 0 30px 60px -24px rgb(141 2 73 / 0.45), 0 2px 6px rgb(21 19 17 / 0.08);
   transform: translateY(var(--pull));
   transform-origin: 50% 0;
 }
@@ -75,9 +75,9 @@
   width: calc(var(--card) * 0.15);
   height: calc(var(--card) * 0.145);
   margin-left: calc(var(--card) * -0.075);
-  border: calc(var(--card) * 0.018) solid #b9b2bd;
+  border: calc(var(--card) * 0.018) solid #bbaeaa;
   border-radius: calc(var(--card) * 0.03) calc(var(--card) * 0.03) 99px 99px;
-  background: linear-gradient(#d9d3dc, #d9d3dc) top / 100% 36% no-repeat;
+  background: linear-gradient(#d9cfcc, #d9cfcc) top / 100% 36% no-repeat;
 }
 
 .badge__name {
@@ -108,7 +108,7 @@
   gap: 12px;
   margin-top: calc(var(--card) * 0.045);
   padding-top: calc(var(--card) * 0.035);
-  border-top: 2px dotted #f0a9c6;
+  border-top: 2px dotted #cabaa9;
   font-size: max(12px, calc(var(--card) * 0.041));
 }
 
@@ -120,7 +120,7 @@
   position: absolute;
   inset: 0;
   border-radius: 6%;
-  background: linear-gradient(170deg, #cdb4ff, #ff9dc3 52%, #ffc9ac);
+  background: linear-gradient(170deg, #c9bcb8, #c9b9a8 52%, #e1cfb8);
 }
 
 /* Cuts the photo off at the sides and bottom, and lets the head rise above */
@@ -191,7 +191,7 @@
 }
 
 .art .hot {
-  stroke: #a81d59;
+  stroke: #8d0249;
 }
 
 /* full-screen projects */
@@ -227,7 +227,7 @@
 
 .trail path {
   fill: none;
-  stroke: #ffbdd5;
+  stroke: #d9cdbf;
   stroke-linecap: round;
   stroke-width: clamp(70px, 13vw, 210px);
 }
@@ -255,7 +255,7 @@
 
 .step__number {
   display: block;
-  color: #a81d59;
+  color: #8d0249;
   font: italic 400 clamp(5rem, 12vw, 12rem) / 0.8 var(--serif);
 }
 
@@ -282,7 +282,7 @@
 .journey {
   overflow: clip;
   padding-top: var(--section);
-  background: linear-gradient(var(--paper), #e6daff 14%, #ecdfff);
+  background: linear-gradient(var(--paper), #e3dbd9 14%, #e7e0de);
   padding-bottom: var(--section);
 }
 
@@ -335,7 +335,7 @@
 
 .motion .stop--on::before {
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--red), 0 0 0 11px rgb(201 42 112 / 0.18);
+  box-shadow: 0 0 0 2px var(--red), 0 0 0 11px rgb(170 12 90 / 0.18);
 }
 
 /* Years fill from outline to solid red as they pass */
@@ -391,10 +391,10 @@
   overflow: clip;
   padding-block: var(--section);
   background:
-    radial-gradient(60vw 60% at 100% 100%, rgb(255 125 178 / 0.4), transparent),
-    radial-gradient(50vw 50% at 0 0, rgb(191 162 255 / 0.28), transparent),
+    radial-gradient(60vw 60% at 100% 100%, rgb(184 168 151 / 0.4), transparent),
+    radial-gradient(50vw 50% at 0 0, rgb(187 174 170 / 0.28), transparent),
     var(--ink);
-  color: #fff;
+  color: #ffffff;
 }
 
 .numbers dl {
@@ -414,7 +414,7 @@
 }
 
 .numbers dd {
-  --dot: #fff;
+  --dot: #ffffff;
   color: var(--dot);
   font-size: clamp(5.4rem, 20vw, 21rem);
   font-stretch: 72%;
@@ -426,7 +426,7 @@
 }
 
 .numbers dl > div:nth-child(even) dd {
-  --dot: #ff9dc3;
+  --dot: #c9b9a8;
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -455,7 +455,7 @@
   display: block;
   width: fit-content;
   margin: 0.08em 0 0 0.5em;
-  color: #ffb08c;
+  color: #d5be9f;
   font: italic 400 clamp(12rem, 27vw, 28rem) / 0.8 var(--serif);
 }
 
@@ -526,7 +526,7 @@
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: var(--pink);
+  background: var(--stone);
   font-weight: 660;
   pointer-events: none;
   opacity: 0;
@@ -617,20 +617,20 @@
   position: relative;
   overflow-x: clip;
   padding: 0 var(--side) 90px;
-  background-color: #ffe0ea;
+  background-color: #ebe4dd;
   transition: background-color 0.9s;
 }
 
 .skills__view[data-tint='1'] {
-  background-color: #ffd8c7;
+  background-color: #eadbc8;
 }
 
 .skills__view[data-tint='2'] {
-  background-color: #dfd3ff;
+  background-color: #ded5d2;
 }
 
 .skills__view[data-tint='3'] {
-  background-color: #ffcbdc;
+  background-color: #e0d6cb;
 }
 
 .skills h2 {
@@ -701,7 +701,7 @@
   width: calc(var(--r) * 0.32);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   transform: rotate(var(--angle)) translateX(calc(var(--r) * var(--open))) rotate(calc(var(--angle) * -1))
     scale(calc(var(--open) * (1 + var(--near) * 0.68)));
   transition: background-color 0.4s;
@@ -710,7 +710,11 @@
 
 .wheel__item.on {
   --near: 1;
-  background: #ff9dc3;
+  background: var(--red);
+}
+
+.wheel__item.on :is(svg, .hot) {
+  stroke: #fff;
 }
 
 .wheel__item svg {
@@ -724,7 +728,7 @@
 }
 
 .wheel__item .hot {
-  stroke: #a81d59;
+  stroke: #8d0249;
 }
 
 .motion .wheel__item.on svg * {
@@ -853,6 +857,7 @@
 
   .motion .wheel {
     position: absolute;
+    z-index: 1; /* on her way in she passes in front of the title */
     top: calc(142px + var(--r) * 0.16);
     left: calc(50% - var(--r));
     margin: 0;
@@ -970,7 +975,7 @@
 }
 
 .project {
-  --tint: #ffd8c7;
+  --tint: #eadbc8;
   display: flex;
   flex-direction: column;
   grid-column: span 2;
@@ -985,7 +990,7 @@
 }
 
 .project:nth-child(even) {
-  --tint: #dfd3ff;
+  --tint: #ded5d2;
 }
 
 .project__image {
@@ -994,7 +999,7 @@
   aspect-ratio: 16 / 10.5;
   overflow: clip;
   border-radius: 22px;
-  background: #fff;
+  background: #ffffff;
 }
 
 .project__image img {
@@ -1013,7 +1018,7 @@
 }
 
 .project__type {
-  color: #a81d59;
+  color: #8d0249;
   font: italic 400 1.5rem / 1 var(--serif);
 }
 
@@ -1052,7 +1057,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .project:hover {
     translate: 0 -10px;
-    box-shadow: 0 34px 60px -34px rgb(120 20 65 / 0.55);
+    box-shadow: 0 34px 60px -34px rgb(101 3 51 / 0.55);
   }
 
   .project:is(:hover, :focus-within) .project__image img {
@@ -1107,7 +1112,7 @@
   height: 56px;
   border: 0;
   border-radius: 50%;
-  background: var(--pink);
+  background: var(--stone);
   color: var(--ink);
   cursor: pointer;
   transition: background 0.25s, color 0.25s;
@@ -1115,12 +1120,12 @@
 
 .rail__arrows button:hover {
   background: var(--ink);
-  color: #fff;
+  color: #ffffff;
 }
 
 .rail__arrows button[aria-disabled='true'] {
-  background: #ffe3ec;
-  color: #b98a9a;
+  background: #ede6e0;
+  color: #9a6e7b;
 }
 
 .rail__arrows svg {
@@ -1207,7 +1212,7 @@
 
 .rail__line path {
   fill: none;
-  stroke: #f3b9cd;
+  stroke: #d3c5b6;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1232,7 +1237,7 @@
 
 .rail__dot--on {
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--red), 0 0 0 11px rgb(201 42 112 / 0.18);
+  box-shadow: 0 0 0 2px var(--red), 0 0 0 11px rgb(170 12 90 / 0.18);
 }
 
 @media (max-height: 759px) and (min-width: 768px) {
@@ -1346,7 +1351,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: #ffc9dc;
+  background: #dfd4c9;
 }
 
 .contact .silk {
