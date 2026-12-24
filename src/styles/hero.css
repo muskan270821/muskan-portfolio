@@ -59,17 +59,16 @@
 }
 
 .hero {
-  --wine: #8c1549; /* the accent on satin, dark enough to read on its folds */
+  --ground: #f6f2f1;
+  --wine: #8c1549; /* the one strong colour next to her top */
   position: relative;
   overflow: clip;
-  background:
-    radial-gradient(50vw 60vh at 100% 0, #ffe3d3, transparent),
-    radial-gradient(45vw 60vh at 78% 105%, #eadfff, transparent),
-    var(--paper);
+  background: var(--ground);
 }
 
 .hero__frame {
   position: relative;
+  --her: min(50vw, 99svh, 1240px);
   height: 100svh;
   min-height: 600px;
   max-height: 1100px;
@@ -82,12 +81,14 @@
 
 .hero__name {
   position: absolute;
-  top: 20.5%;
-  right: var(--gutter);
-  font-size: clamp(5rem, min(19.6vw, 35svh), 27rem);
-  font-stretch: 100%;
-  font-weight: 800;
-  letter-spacing: -0.055em;
+  top: clamp(134px, 18svh, 210px);
+  right: 0;
+  left: 0;
+  color: var(--wine);
+  font-size: clamp(5rem, min(22.7vw, 54svh), 34rem);
+  font-stretch: 112%;
+  font-weight: 740;
+  letter-spacing: -0.035em;
   line-height: 0.8;
   text-align: center;
   white-space: nowrap;
@@ -99,18 +100,23 @@
   clip-path: inset(-100vh -100vw 0);
 }
 
+/* Only the outline of the name. The letters are filled with the background colour, over the stroke, so
+   the lines where the parts of a letter overlap inside the font stay hidden. */
 .letters i {
   display: inline-block;
+  color: var(--ground);
+  -webkit-text-stroke: clamp(3px, 0.017em, 8px) var(--wine);
+  paint-order: stroke fill;
   transform-origin: 50% 96%; /* they grow upwards from the line they stand on */
   font-style: normal;
 }
 
 .hero__name em {
-  color: var(--wine);
   position: absolute;
-  top: -0.88em;
-  left: 0.1em;
-  font-size: 0.24em;
+  top: -0.92em;
+  left: var(--gutter);
+  color: var(--ink);
+  font-size: clamp(2.2rem, 6.4svh, 4rem);
   line-height: 1;
 }
 
@@ -118,8 +124,8 @@
 .hero__her {
   position: absolute;
   bottom: 0;
-  left: clamp(0px, 5.5vw, 130px);
-  width: min(52vw, 99svh, 1240px);
+  left: calc(53% - var(--her) / 2);
+  width: var(--her);
   transform-origin: 50% 100%;
 }
 
@@ -129,20 +135,48 @@
   height: auto;
 }
 
-/* While the satin is not painted */
-.hero .hero__satin {
-  background: linear-gradient(120deg, #fdf6f3, #f3e4e3 55%, #fbeee6);
+.hero__text,
+.hero__list {
+  position: absolute;
+  bottom: clamp(28px, 6svh, 64px);
 }
 
-.hero__right {
-  position: absolute;
-  right: var(--gutter);
-  bottom: clamp(30px, 6.5vh, 76px);
-  width: min(35vw, 540px);
+.hero__text {
+  left: var(--gutter);
+  width: calc(53% - var(--her) * 0.5 - var(--gutter) - 8px); /* up to her laptop */
 }
+
+.hero__list {
+  right: var(--gutter);
+  width: calc(47% - var(--her) * 0.39 - var(--gutter) - 24px);
+  max-width: 300px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--rule);
+  font-weight: 560;
+  text-decoration: none;
+  transition: color 0.2s, padding 0.3s;
+}
+
+.hero__list li:last-child a {
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__list a:hover {
+  padding-left: 10px;
+  color: var(--wine);
+}
+
 
 .hero__role {
-  font-size: clamp(1.5rem, min(3.7vw, 6.4svh), 3.7rem);
+  font-size: clamp(1.5rem, min(2.1vw, 4.4svh), 2.6rem);
   font-stretch: 88%;
   font-weight: 780;
   letter-spacing: -0.035em;
@@ -150,8 +184,8 @@
 }
 
 .hero .button {
-  background: #fff;
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .hero .button--red {
@@ -162,15 +196,14 @@
 .hero__role em {
   display: block;
   margin-top: 0.12em;
-  font-size: 0.86em;
-  white-space: nowrap;
+  letter-spacing: -0.02em;
   color: var(--wine);
 }
 
 .hero__bio {
   max-width: 25em;
-  margin-top: 16px;
-  font-size: 1.15rem;
+  margin-top: 14px;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
@@ -209,7 +242,7 @@
   position: absolute;
   inset: 0;
   background: var(--flood);
-  clip-path: circle(0 at 28% 72%);
+  clip-path: circle(0 at 50% 72%);
 }
 
 /* opening statement */
@@ -382,6 +415,30 @@
   }
 }
 
+/* Short, wide screens: a smaller name and only the essential text */
+@media (min-width: 768px) and (max-height: 720px) and (orientation: landscape) {
+  .hero__name {
+    font-size: min(22.7vw, max(48svh, 260px));
+  }
+
+  .hero__bio {
+    display: none;
+  }
+
+  .actions {
+    margin-top: 18px;
+  }
+
+  .hero .button {
+    min-height: 48px;
+    padding-inline: 20px;
+  }
+
+  .hero__list a {
+    min-height: 44px;
+  }
+}
+
 /* Phones and upright tablets: name, portrait and a sheet with the text, which hides the lower edge
    of the photo. The portrait takes the room that is left. */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
@@ -400,12 +457,12 @@
     right: 0;
     left: 0;
     font-size: var(--name);
-    font-stretch: 88%;
-    text-align: center;
+    font-stretch: 92%;
   }
 
   .hero__name em {
-    left: calc(50% - 5.3em);
+    top: -0.98em;
+    left: calc(50% - 5.15em);
     font-size: 0.32em;
   }
 
@@ -415,7 +472,11 @@
     width: var(--her);
   }
 
-  .hero__right {
+  .hero__list {
+    display: none;
+  }
+
+  .hero__text {
     right: 0;
     bottom: 0;
     left: 0;
@@ -434,6 +495,11 @@
     font-size: clamp(1.75rem, 8.4vw, 3.4rem);
   }
 
+  .hero__role em {
+    font-size: 0.86em;
+    white-space: nowrap;
+  }
+
   .hero__bio {
     display: none;
     max-width: 34em;
@@ -444,11 +510,6 @@
   .actions {
     gap: 10px;
     margin-top: 16px;
-  }
-
-  .hero .button:not(.button--red) {
-    background: var(--ink);
-    color: #fff;
   }
 
   .hero .button {

@@ -87,14 +87,14 @@ function hero(wide: boolean): void {
         invalidateOnRefresh: true,
       },
     })
-    .fromTo('.letters i', { x: 0 }, { x: (i) => (stacked() ? (i - 2.5) * 0.11 : (i - 5) * 0.075) * innerWidth, duration: 1.6, ease: 'power1.in' }, 0)
+    .fromTo('.letters i', { x: 0 }, { x: (i) => (i - 2.5) * 0.09 * innerWidth, duration: 1.6, ease: 'power1.in' }, 0)
     .fromTo('.hero__name em', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, 0)
-    .fromTo('.hero__right', { y: 0, autoAlpha: 1 }, stacked() ? { y: 0, autoAlpha: 1, duration: 0.7 } : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
+    .fromTo('.hero__text, .hero__list', { y: 0, autoAlpha: 1 }, stacked() ? { y: 0, autoAlpha: 1, duration: 0.7 } : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
     .fromTo('.hero__her', { scale: 1 }, { scale: 1.1, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
-      { clipPath: 'circle(0% at 28% 72%)' },
-      { clipPath: 'circle(150% at 28% 72%)', duration: 1.1, ease: 'power1.in' },
+      { clipPath: 'circle(0% at 50% 72%)' },
+      { clipPath: 'circle(150% at 50% 72%)', duration: 1.1, ease: 'power1.in' },
       0.8,
     )
     .to({}, { duration: 0.1 });
@@ -111,7 +111,7 @@ export function prepareHero(): () => void {
     .from('.letters i', { yPercent: 125, stagger: 0.06, duration: 1.2 }, 0.1)
     .from('.hero__her', { yPercent: 101, duration: 1.5 }, 0.2)
     .fromTo('.hero__name em', { x: -40, opacity: 0 }, { x: 0, opacity: 1, visibility: 'inherit', clearProps: 'transform' }, 0.75)
-    .from('.hero__role, .hero__bio, .hero .actions', { y: 40, opacity: 0, stagger: 0.1, clearProps: 'all' }, 0.8)
+    .from('.hero__role, .hero__bio, .hero .actions, .hero__list li', { y: 40, opacity: 0, stagger: 0.1, clearProps: 'all' }, 0.8)
     .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.6);
   // Someone may scroll while this plays: afterwards the scroll animation has the last word.
   entrance.eventCallback('onComplete', () => {
@@ -122,11 +122,16 @@ export function prepareHero(): () => void {
   return () => entrance.play();
 }
 
-/** Buttons lean towards the cursor. */
+/** The big name and the buttons answer to the cursor. */
 function pointer(): () => void {
   const stop = new AbortController();
   const on = (el: HTMLElement, type: string, fn: (event: PointerEvent) => void) =>
     el.addEventListener(type, fn as EventListener, { signal: stop.signal, passive: true });
+
+  // The name drifts a little behind her, which sets the still portrait apart from it.
+  const drift = gsap.quickTo('.letters', 'x', { duration: 1.2, ease: 'power3' });
+  on(one('.hero__frame'), 'pointermove', (event) => drift((0.5 - event.clientX / innerWidth) * 36));
+  on(one('.hero__frame'), 'pointerleave', () => drift(0));
 
   const lean = (el: HTMLElement, move: (x: number, y: number) => gsap.TweenVars) => {
     on(el, 'pointermove', (event) => {
