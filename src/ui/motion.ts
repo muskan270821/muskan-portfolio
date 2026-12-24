@@ -3,7 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { badge } from './badge';
 import { follow, glide, MOUSE } from './glide';
-import { elasticName } from './letters';
 import { rail } from './timeline';
 
 const all = (selector: string, root: ParentNode = document) =>
@@ -33,7 +32,6 @@ export function startMotion(): void {
 
       // Pinned sections first and in page order, so later triggers measure correctly.
       hero(wide);
-      const removeName = elasticName(Boolean(conditions.mouse));
       pitch();
       ribbons('.ribbon--tools');
       const removeGuide = guide();
@@ -51,7 +49,6 @@ export function startMotion(): void {
       const removePointer = conditions.mouse ? pointer() : undefined;
 
       return () => {
-        removeName();
         removeGlide?.();
         removeDot?.();
         removePointer?.();
@@ -72,8 +69,10 @@ export function startMotion(): void {
 /** On upright phones the hero text sits on a sheet that hides the lower edge of the photo. */
 const PHONE = '(max-width: 480px) and (orientation: portrait)';
 const sheet = () => matchMedia(PHONE).matches;
+/** Phones and upright tablets: the hero is stacked, as in hero.css. */
+const stacked = () => matchMedia('(max-width: 767px), (max-width: 1100px) and (orientation: portrait)').matches;
 
-/** Scrolling pulls the letters apart while the circle behind her grows to fill the screen. */
+/** Scrolling pulls the letters apart while the next colour fills the screen. */
 function hero(wide: boolean): void {
   gsap
     .timeline({
@@ -88,14 +87,14 @@ function hero(wide: boolean): void {
         invalidateOnRefresh: true,
       },
     })
-    .fromTo('.letters i', { x: 0 }, { x: (i) => (i - 2.5) * innerWidth * 0.11, duration: 1.6, ease: 'power1.in' }, 0)
+    .fromTo('.letters i', { x: 0 }, { x: (i) => (stacked() ? (i - 2.5) * 0.11 : (i - 5) * 0.075) * innerWidth, duration: 1.6, ease: 'power1.in' }, 0)
     .fromTo('.hero__name em', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, 0)
-    .fromTo('.hero__right', { y: 0, autoAlpha: 1 }, sheet() ? { y: 0, autoAlpha: 1, duration: 0.7 } : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
-    .fromTo('.hero__her, .hero__halo', { scale: 1 }, { scale: 1.16, duration: 1.8 }, 0)
+    .fromTo('.hero__right', { y: 0, autoAlpha: 1 }, stacked() ? { y: 0, autoAlpha: 1, duration: 0.7 } : { y: () => -innerHeight * 0.18, autoAlpha: 0, duration: 0.7 }, 0)
+    .fromTo('.hero__her', { scale: 1 }, { scale: 1.1, duration: 1.8 }, 0)
     .fromTo(
       '.hero__flood',
-      { clipPath: 'circle(0% at 30% 72%)' },
-      { clipPath: 'circle(150% at 30% 72%)', duration: 1.1, ease: 'power1.in' },
+      { clipPath: 'circle(0% at 28% 72%)' },
+      { clipPath: 'circle(150% at 28% 72%)', duration: 1.1, ease: 'power1.in' },
       0.8,
     )
     .to({}, { duration: 0.1 });
@@ -109,9 +108,8 @@ export function prepareHero(): () => void {
   if (!document.documentElement.classList.contains('loading') || location.hash) return () => undefined;
   const entrance = gsap
     .timeline({ paused: true, defaults: { duration: 1.1, ease: 'expo.out' } })
-    .fromTo('.hero__halo', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(90% at 50% 50%)', duration: 1.5, clearProps: 'clipPath' }, 0)
     .from('.letters i', { yPercent: 125, stagger: 0.06, duration: 1.2 }, 0.1)
-    .from('.hero__her', { yPercent: 105, duration: 1.4 }, 0.25)
+    .from('.hero__her', { yPercent: 101, duration: 1.5 }, 0.2)
     .fromTo('.hero__name em', { x: -40, opacity: 0 }, { x: 0, opacity: 1, visibility: 'inherit', clearProps: 'transform' }, 0.75)
     .from('.hero__role, .hero__bio, .hero .actions', { y: 40, opacity: 0, stagger: 0.1, clearProps: 'all' }, 0.8)
     .from('.header .wrap', { yPercent: -160, clearProps: 'transform' }, 0.6);

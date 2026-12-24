@@ -59,6 +59,7 @@
 }
 
 .hero {
+  --wine: #8c1549; /* the accent on satin, dark enough to read on its folds */
   position: relative;
   overflow: clip;
   background:
@@ -81,10 +82,11 @@
 
 .hero__name {
   position: absolute;
-  inset: 22% 0 auto;
-  font-size: clamp(5rem, min(22.6vw, 35svh), 27rem);
-  font-stretch: 80%;
-  font-weight: 860;
+  top: 20.5%;
+  right: var(--gutter);
+  font-size: clamp(5rem, min(19.6vw, 35svh), 27rem);
+  font-stretch: 100%;
+  font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 0.8;
   text-align: center;
@@ -104,53 +106,32 @@
 }
 
 .hero__name em {
-  color: var(--red);
+  color: var(--wine);
   position: absolute;
   top: -0.88em;
-  left: calc(50% - 6.5em);
+  left: 0.1em;
   font-size: 0.24em;
   line-height: 1;
 }
 
-/* She sits in the circle: its lower half
-   crops the photo and her head rises out of the top. */
-.hero__frame {
-  --d: min(48vw, 74svh, 860px); /* the circle */
-  --zoom: 1.35; /* width of the photo, in circles */
-  --sink: calc(var(--d) * -0.17); /* how far the photo starts above the bottom of the circle */
-  --mid: clamp(200px, 29vw, 560px);
-}
-
-.hero__halo,
+/* The portrait stands on the lower edge of the hero, in front of the name */
 .hero__her {
   position: absolute;
-  bottom: calc(var(--d) * -0.27);
-  left: calc(var(--mid) - var(--d) / 2);
-  width: var(--d);
+  bottom: 0;
+  left: clamp(0px, 5.5vw, 130px);
+  width: min(52vw, 99svh, 1240px);
   transform-origin: 50% 100%;
 }
 
-.hero__halo {
-  aspect-ratio: 1;
-  overflow: clip;
-  border-radius: 50%;
-  background: linear-gradient(#ffb5d0, #ffd9e6);
-  box-shadow: 0 40px 90px -30px rgb(255 110 170 / 0.55);
-}
-
-.hero__her {
-  height: calc(var(--d) * 1.4);
-  overflow: hidden;
-  border-radius: 0 0 calc(var(--d) / 2) calc(var(--d) / 2);
-}
-
 .hero__her img {
-  position: absolute;
-  bottom: calc(var(--sink) * -1);
-  left: calc(50% - var(--d) * var(--zoom) * 0.485); /* her face in the middle */
-  width: calc(var(--d) * var(--zoom));
-  max-width: none;
+  display: block;
+  width: 100%;
   height: auto;
+}
+
+/* While the satin is not painted */
+.hero .hero__satin {
+  background: linear-gradient(120deg, #fdf6f3, #f3e4e3 55%, #fbeee6);
 }
 
 .hero__right {
@@ -168,12 +149,22 @@
   line-height: 0.95;
 }
 
+.hero .button {
+  background: #fff;
+  color: var(--ink);
+}
+
+.hero .button--red {
+  background: var(--wine);
+  color: #fff;
+}
+
 .hero__role em {
   display: block;
   margin-top: 0.12em;
   font-size: 0.86em;
   white-space: nowrap;
-  color: var(--red);
+  color: var(--wine);
 }
 
 .hero__bio {
@@ -218,7 +209,7 @@
   position: absolute;
   inset: 0;
   background: var(--flood);
-  clip-path: circle(0 at 30% 72%);
+  clip-path: circle(0 at 28% 72%);
 }
 
 /* opening statement */
@@ -391,41 +382,52 @@
   }
 }
 
-/* Phones and upright tablets: name, portrait and text stacked from the bottom up. The portrait
-   grows with the height of the screen, so tall screens have no empty middle. */
+/* Phones and upright tablets: name, portrait and a sheet with the text, which hides the lower edge
+   of the photo. The portrait takes the room that is left. */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   .hero__frame {
-    --base: 178px;
-    --w: max(104vw, min(160vw, (100svh - 420px) * 1.24));
-    --d: calc(var(--w) * 0.6);
-    --zoom: 1.5;
-    --sink: calc(var(--d) * 0.035);
+    --base: 190px; /* height of the sheet */
+    --name: min(26.5vw, 15svh);
+    --top: calc(88px + var(--name) * 0.33);
+    --room: calc(max(100svh, 560px) - var(--base) + 34px - var(--top) - var(--name) * 0.5);
+    --her: min(138vw, var(--room) * 1.299);
     height: 100svh;
     min-height: 560px;
   }
 
   .hero__name {
-    inset: auto 0 calc(var(--base) + var(--w) * 0.62);
-    font-size: min(30vw, 17svh);
+    top: calc(var(--top) + (var(--room) - var(--her) * 0.77) * 0.85);
+    right: 0;
+    left: 0;
+    font-size: var(--name);
+    font-stretch: 88%;
+    text-align: center;
   }
 
   .hero__name em {
-    top: -0.98em;
-    left: calc(50% - 4.7em);
+    left: calc(50% - 5.3em);
     font-size: 0.32em;
   }
 
-  .hero__halo,
   .hero__her {
-    bottom: var(--base);
-    left: calc(50% - var(--d) / 2);
+    bottom: calc(var(--base) - 34px);
+    left: calc(50% - var(--her) * 0.505);
+    width: var(--her);
   }
 
   .hero__right {
-    right: var(--gutter);
-    bottom: 24px;
-    left: var(--gutter);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     width: auto;
+    height: var(--base);
+    padding: 6px var(--gutter) 10px;
+    border-radius: 34px 34px 0 0;
+    background: var(--paper);
+    box-shadow: 0 -24px 50px -20px rgb(168 29 89 / 0.3);
   }
 
   .hero__role {
@@ -444,6 +446,11 @@
     margin-top: 16px;
   }
 
+  .hero .button:not(.button--red) {
+    background: var(--ink);
+    color: #fff;
+  }
+
   .hero .button {
     flex: 1;
     max-width: 260px;
@@ -453,11 +460,7 @@
 
 @media (max-width: 1100px) and (orientation: portrait) and (min-height: 780px) {
   .hero__frame {
-    --base: 256px;
-  }
-
-  .hero__name {
-    font-size: min(30vw, 15svh);
+    --base: 268px;
   }
 
   .hero__bio {
@@ -465,49 +468,13 @@
   }
 }
 
-/* Upright phones: the photo fills the width and her shoulders run down behind a sheet with the text */
-@media (max-width: 480px) and (orientation: portrait) {
+@media (max-width: 1100px) and (orientation: portrait) and (min-width: 481px) and (min-height: 960px) {
   .hero__frame {
-    --base: 190px; /* height of the sheet */
-    --name: min(29.2vw, 15svh);
-    --room: calc(max(100svh, 560px) - var(--base) + 36px - 92px - var(--name) * 1.02); /* left for the photo */
-    --d: clamp(108vw, calc(var(--room) / 0.868), 142vw);
-    --tall: min(calc(var(--d) * 0.868), var(--room));
-    --zoom: 1.35;
-    --sink: calc(var(--d) * 1.03 - var(--tall));
+    --base: 330px;
   }
+}
 
-  .hero__name {
-    inset: auto 0 calc(var(--base) - 36px + var(--tall) - var(--name) * 0.1);
-    font-size: var(--name);
-  }
-
-  .hero__her {
-    bottom: calc(var(--base) - 36px);
-    height: var(--tall);
-    border-radius: 0;
-  }
-
-  .hero__halo {
-    bottom: calc(var(--base) - 36px - 18vw);
-    left: 3vw;
-    width: 94vw;
-  }
-
-  .hero__right {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: var(--base);
-    padding: 6px var(--gutter) 10px;
-    border-radius: 34px 34px 0 0;
-    background: var(--paper);
-    box-shadow: 0 -24px 50px -20px rgb(168 29 89 / 0.3);
-  }
-
+@media (max-width: 480px) and (orientation: portrait) {
   /* Only as tall as its words, so they follow the hero closely */
   .pitch {
     min-height: 0;
@@ -517,12 +484,6 @@
   .pitch p {
     font-size: min(15.4vw, 9svh);
     line-height: 1;
-  }
-}
-
-@media (max-width: 480px) and (orientation: portrait) and (min-height: 780px) {
-  .hero__frame {
-    --base: 268px;
   }
 }
 
